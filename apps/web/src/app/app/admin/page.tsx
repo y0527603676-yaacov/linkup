@@ -21,6 +21,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   const { data: pov } = tab === "overview" || tab === "orgs" ? await sb.rpc("admin_pilot_overview", { p_include_test: sp.test === "1" }) : { data: null };
   const { data: ts } = await sb.rpc("admin_test_signups");
   const { data: srcData } = tab === "overview" ? await sb.rpc("admin_signup_sources", { p_days: 30 }) : { data: null };
+  const { data: vmData } = tab === "overview" ? await sb.rpc("admin_viral_metrics", { p_days: 30, p_include_test: sp.test === "1" }) : { data: null };
+  const vm = vmData as { days: number; base: number; new: number; referred_new: number; inviters: number; referrals_total: number; cycle_median_days: number | null } | null;
   const sources = (srcData ?? []) as { source: string; campaign: string; signups: number; stores: number; creators: number }[];
   const { data: oa } = tab === "overview" ? await sb.rpc("admin_ops_alerts") : { data: null };
   const opsAlerts = (oa ?? []) as { id: string; kind: string; org: string | null; detail: string | null; first_seen: string; occurrences: number }[];
@@ -73,6 +75,21 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
                 <th>{locale === "he" ? "מקור" : "Source"}</th><th>{locale === "he" ? "קמפיין" : "Campaign"}</th>
                 <th>{locale === "he" ? "הרשמות" : "Sign-ups"}</th><th>{locale === "he" ? "חנויות" : "Stores"}</th><th>{locale === "he" ? "משפיענים" : "Creators"}</th></tr></thead>
                 <tbody>{sources.map((r, i) => <tr key={i}><td dir="ltr">{r.source}</td><td dir="ltr">{r.campaign}</td><td>{r.signups}</td><td>{r.stores}</td><td>{r.creators}</td></tr>)}</tbody></table></div>}
+        </section>
+      )}
+      {tab === "overview" && vm && (
+        <section className="section"><H>{locale === "he" ? "ויראליות (30 יום)" : "Virality (30 days)"}</H>
+          <div className="stats">
+            <Stat label={locale === "he" ? "מקדם הפצה: הצטרפו דרך פעילות קיימת ÷ פעילויות שהיו בתחילת התקופה" : "Spread factor: joined via an existing activity ÷ activities at the start"}
+                  value={vm.base >= MIN_SAMPLE ? (vm.referred_new / vm.base).toFixed(2) : "—"} />
+            <Stat label={locale === "he" ? "חדשים שהגיעו דרך הפניה" : "New via a referral"} value={`${vm.referred_new} / ${vm.new}`} />
+            <Stat label={locale === "he" ? "פעילויות שהביאו מישהו" : "Activities that brought someone"} value={String(vm.inviters)} />
+            <Stat label={locale === "he" ? "זמן מחזור (חציון, ימים מהצטרפות המזמין עד המוזמן)" : "Cycle time (median days, inviter join → invitee join)"}
+                  value={vm.referrals_total >= MIN_SAMPLE && vm.cycle_median_days != null ? String(vm.cycle_median_days) : "—"} />
+          </div>
+          <p className="small muted">{locale === "he"
+            ? `מעל 1: הרשת גדלה מעצמה. מחושב רק כשיש לפחות ${MIN_SAMPLE} פעילויות (כרגע ${vm.base}) או ${MIN_SAMPLE} הפניות (כרגע ${vm.referrals_total}), כדי לא להציג מספר מטעה ממדגם קטן.`
+            : `Above 1 the network grows by itself. Shown only with at least ${MIN_SAMPLE} activities (now ${vm.base}) or ${MIN_SAMPLE} referrals (now ${vm.referrals_total}), to avoid misleading numbers from a tiny sample.`}</p>
         </section>
       )}
       {tab === "overview" && C && (

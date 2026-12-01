@@ -470,8 +470,8 @@ export const en: Dict = {
     splitNote: "If two different people referred the store and the creator, the reward is split between them – 20% each.",
     inviteStore: "Invite a store", inviteCreator: "Invite a creator",
     kJoined: "Joined through me", kEarned: "Rewards earned", kWaiting: "Awaiting eligibility", kPaid: "Paid",
-    waStore: (link: string) => `Hi! You should get to know LINKUP 😊\n\nIt's a platform that connects stores with creators to generate sales through collaborations.\n\nYou can join through my link:\n${link}`,
-    waCreator: (link: string) => `Hi! I thought LINKUP could suit you 😊\n\nIt's a platform where creators connect with stores and earn commissions on sales that come through their recommendations.\n\nJoining is free:\n${link}`,
+    waStore: (link: string) => `Hi! You should get to know LINKUP 😊\n\nIt's a platform that connects stores with creators to generate sales through collaborations.\n\nYou can join through my link:\n${link}\n(Referral link: if you join, I get a reward from LINKUP)`,
+    waCreator: (link: string) => `Hi! I thought LINKUP could suit you 😊\n\nIt's a platform where creators connect with stores and earn commissions on sales that come through their recommendations.\n\nJoining is free:\n${link}\n(Referral link: if you join, I get a reward from LINKUP)`,
     link: "Your personal invite link", linkFor: (n: string) => `for ${n}`,
     balance: "Balance", earned: "Earned", paid: "Paid / offset", referrals: "Who joined through you", none: "No one yet. Share your link with a store or creator you know.",
     state: { waiting_first_sale: "Awaiting a qualifying sale", earning: "Eligible for a reward", completed: "Period ended", expired: "Not eligible under the program terms", not_eligible: "Not eligible under the program terms" },
@@ -489,6 +489,13 @@ export const en: Dict = {
     joinEmail: (e: string) => `This invite is for ${e}. Log in with that email.`,
   },
   settings: { title: "Settings", name: "Name", website: "Website", description: "Description", logo: "Logo URL (https)", locale: "Language", saved: "Changes saved" },
+  achievement: {
+    title: "Share the milestone: your first sale", lead: "An image for stories and status. The amount appears only if you choose; no store or customer is named.",
+    make: "Create image", showAmount: "Show how much I earned", amountPrivate: "The amount won't appear in the image.",
+    imgTitle: "My first sale!", imgSub: "I earned my first commission from a recommendation", imgEarned: "Earned so far", imgCta: "Create content too? Join free",
+    imgDisclose: "Referral link: if you join, I get a reward from LINKUP", share: "Share image", download: "Download", wa: "Send on WhatsApp",
+    waText: "My first sale through LINKUP 🎉{amount}\nRecommend products you love and earn a commission on every sale. Join free: {link}", waAmount: " I've earned {amount} in commissions so far.",
+  },
   notifications: {
     email: {
       title: "Email updates", on: (e: string) => `Sent to ${e}: sales, new partners, requests and commission payments.`, off: "Email updates are off.",

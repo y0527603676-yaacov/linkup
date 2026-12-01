@@ -21,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = await getOrigin();
   const path = await currentPath();
   const en = `${path}?lang=en`;
+  const og = locale === "en" ? "/brand/og-image-en.jpg" : "/brand/og-image.jpg";
   return {
     title: { default: t.meta.title, template: "%s · LINKUP" },
     // Hebrew at the plain address, English at ?lang=en, linked to each other for search engines.
@@ -36,9 +37,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       title: t.meta.title, description: t.meta.description, siteName: "LINKUP", locale: locale === "he" ? "he_IL" : "en_US", type: "website",
-      images: [{ url: "/brand/og-image.jpg", width: 1200, height: 630, alt: "LINKUP" }],
+      images: [{ url: og, width: 1200, height: 630, alt: t.meta.title }],
     },
-    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: ["/brand/og-image.jpg"] },
+    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: [og] },
   };
 }
 

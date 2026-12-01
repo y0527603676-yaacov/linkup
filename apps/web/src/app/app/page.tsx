@@ -5,6 +5,8 @@ import type { Dict } from "@/i18n/he";
 import { PushToggle } from "@/components/PushToggle";
 import { Moment } from "@/components/Moment";
 import { Suspense } from "react";
+import { AchievementCard } from "@/components/AchievementCard";
+import { getOrigin } from "@/lib/supabase/server";
 
 type Sale = { external_order_id?: string; order_created_at: string; status?: string; partner?: string; store_name?: string; method: string;
   self_referral_suspected?: boolean; base_minor?: number; commission_minor: number };
@@ -41,6 +43,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const { data: fs } = await sb.from("notifications").select("id").eq("org_id", org.id).eq("kind", "first_sale").is("read_at", null).limit(1);
   const firstSale = (fs ?? []).length > 0;
   const sales = (d.recent_sales ?? []) as Sale[];
+  // A creator's early milestone (first sales): a shareable achievement image. Referral link only while the program is open.
+  let achievement: { link: string; referral: boolean; amount: string | null } | null = null;
+  if (org.type === "creator" && status.sales > 0 && status.sales <= 10) {
+    const origin = await getOrigin();
+    const { data: w } = await sb.rpc("my_wallet");
+    const wallet = w as { program_open?: boolean; activities?: { org_id: string; referral_code: string }[] } | null;
+    const code = wallet?.program_open ? wallet.activities?.find((a) => a.org_id === org.id)?.referral_code : undefined;
+    const earned = Number(d.pending_minor ?? 0) + Number(d.approved_minor ?? 0);
+    achievement = { link: code ? `${origin}/join/${code}?to=creator` : `${origin}/creators`, referral: !!code,
+                    amount: earned > 0 ? money(earned, d.currency ?? "ILS", locale) : null };
+  }
   const cur = d.currency ?? "ILS";
   // Never show a row of zeros: stats appear once there is real money to show.
   const hasMoney = [d.month_sales_minor, d.approved_commissions_minor, d.pending_commissions_minor, d.month_platform_fee_minor,
@@ -53,6 +66,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       {sp.accepted && <Alert kind="ok" text={t.dash.accepted} />}
       {next && <NextAction eyebrow={t.next.title} title={next.t} text={next.d} cta={next.cta} href={next.href} />}
       <PushToggle copy={t.notifications.push} compact />
+      {achievement && <AchievementCard org={org.id} amount={achievement.amount} link={achievement.link} referral={achievement.referral}
+        dir={locale === "he" ? "rtl" : "ltr"} copy={t.achievement} />}
       {firstSale && <Suspense fallback={null}><Moment copy={t.moments} org={org.id} isStore={org.type === "store"} force="first_sale" onceKey={`lk-first-sale-${org.id}`} /></Suspense>}
 
       {status.sales > 0 && (org.type === "store" || status.is_admin) && hasMoney && (
