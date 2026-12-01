@@ -54,6 +54,7 @@ export async function SiteFooter() {
           <Link href="/privacy">{t.common.privacy}</Link>
           <Link href="/legal">{t.legal.footer}</Link>
           <Link href="/contact">{t.legal.contact}</Link>
+          <Link href="/accessibility">{t.common.accessibility}</Link>
         </span>
       </div>
       {cookiesPublished && <p className="container small muted" style={{ marginTop: 8 }}><Link href="/legal/cookies">{t.lc.cookies}</Link></p>}
@@ -65,12 +66,23 @@ export async function PublicPage({ path, children }: { path: string; children: R
   return (
     <>
       <SiteHeader path={path} />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter />
     </>
   );
 }
 
+/** Structured data for search engines. Content must match what the page shows. */
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
-  return <div className="faq">{items.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>;
+  return (
+    <div className="faq">
+      {items.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage",
+        mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
+    </div>
+  );
 }

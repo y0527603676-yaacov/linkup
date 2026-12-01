@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/format";
+import { recordSignupSource } from "@/lib/signup-source";
 
 /** Handles both the default PKCE link (?code=) and a token-hash link (?token_hash=&type=) that works across browsers. */
 export async function GET(req: NextRequest) {
@@ -23,6 +24,7 @@ export async function GET(req: NextRequest) {
     const type = p.get("type") === "magiclink" ? "magiclink" : "email";
     ok = !(await sb.auth.verifyOtp({ token_hash: tokenHash, type: type as EmailOtpType })).error;
   }
+  if (ok) await recordSignupSource(sb);
   const dest = req.nextUrl.clone();
   dest.search = "";
   if (ok) {

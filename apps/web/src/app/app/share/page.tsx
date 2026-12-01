@@ -53,7 +53,7 @@ export default async function Share({ searchParams }: { searchParams: Promise<Re
         {fmt === "story" ? (
           <StoryMaker org={org.id} store={storeName} code={pc.code} discount={discount} link={link} dir={dir}
             product={product ? { name: product.name, img: product.image_url ? `/api/product-image/${product.id}` : null } : undefined}
-            labels={{ cta: s.storyCta, swipe: s.swipe, download: s.download, share: s.shareNow }} />
+            labels={{ cta: s.storyCta, swipe: s.swipe, ad: s.ad, download: s.download, share: s.shareNow }} />
         ) : (
           <>
             <h3>{s.text}</h3>
@@ -61,6 +61,7 @@ export default async function Share({ searchParams }: { searchParams: Promise<Re
             <ShareButtons org={org.id} text={text} labels={{ wa: t.common.shareWhatsapp, copy: t.common.copy, copied: t.common.copied }} />
           </>
         )}
+        <p className="small muted" style={{ margin: 0 }}>{s.adNote}</p>
       </div>
     </AppShell>
   );

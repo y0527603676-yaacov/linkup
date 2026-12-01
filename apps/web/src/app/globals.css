@@ -271,6 +271,14 @@ button[data-pending], .btn[data-pending] { opacity: .7; cursor: progress; }
 .statement-brand { margin: 8px 0 4px; } .statement-brand .logo { --logo-h: 22px; }
 @media print { .statement-brand .logo-word { filter: none !important; } }
 
+/* Public program page: offer cards */
+.grid-2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+/* Skip link: hidden until focused by keyboard */
+.skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--ink, #14121f); color: var(--surface, #fff); font-weight: 600; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+
 /* "It happened" moments (Moment.tsx) */
 .moment-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px;
   background: color-mix(in srgb, #0e0d17 45%, transparent); backdrop-filter: blur(3px); animation: lk-fade .2s ease-out both; }

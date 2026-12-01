@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { getOrigin, getSupabase } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/format";
+import { recordSignupSource } from "@/lib/signup-source";
 
 export async function sendLink(form: FormData) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
@@ -39,6 +40,7 @@ export async function verifyCode(form: FormData) {
   const sb = await getSupabase();
   const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
   if (error) redirect(`/login?sent=1&email=${encodeURIComponent(email)}&error=bad_code&next=${encodeURIComponent(next)}`);
+  await recordSignupSource(sb);
   redirect(next);
 }
 

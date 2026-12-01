@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { getT } from "@/i18n";
+import { getT, currentPath } from "@/i18n";
 import { getOrigin } from "@/lib/supabase/server";
 import "@fontsource/rubik/hebrew-400.css";
 import "@fontsource/rubik/hebrew-500.css";
@@ -18,12 +18,18 @@ import { NavFeedback } from "@/components/NavFeedback";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getT();
+  const origin = await getOrigin();
+  const path = await currentPath();
+  const en = `${path}?lang=en`;
   return {
     title: { default: t.meta.title, template: "%s · LINKUP" },
+    // Hebrew at the plain address, English at ?lang=en, linked to each other for search engines.
+    // The home page's tags are written in RootLayout: Next drops the query string from any root-path URL ("/?lang=en").
+    alternates: path === "/" ? undefined : { canonical: locale === "en" ? en : path, languages: { he: path, en, "x-default": path } },
     description: t.meta.description,
     applicationName: "LINKUP",
     appleWebApp: { capable: true, title: "LINKUP", statusBarStyle: "default" },
-    metadataBase: new URL(await getOrigin()),
+    metadataBase: new URL(origin),
     icons: {
       icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
@@ -39,12 +45,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#5b3df5" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { locale, dir } = await getT();
+  const { t, locale, dir } = await getT();
+  const skip = t.common.skip;
+  const home = (await currentPath()) === "/" ? `${await getOrigin()}/` : null;
   return (
     <html lang={locale} dir={dir}>
       <head>
+        {home && (<>
+          <link rel="canonical" href={locale === "en" ? `${home}?lang=en` : home} />
+          <link rel="alternate" hrefLang="he" href={home} />
+          <link rel="alternate" hrefLang="en" href={`${home}?lang=en`} />
+          <link rel="alternate" hrefLang="x-default" href={home} />
+        </>)}
       </head>
-      <body><Suspense fallback={null}><NavFeedback /></Suspense>{children}</body>
+      <body><a className="skip-link" href="#main">{skip}</a><Suspense fallback={null}><NavFeedback /></Suspense>{children}</body>
     </html>
   );
 }

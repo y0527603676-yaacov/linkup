@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PublicPage } from "@/components/Site";
+import { PublicPage, JsonLd } from "@/components/Site";
+import { getOrigin } from "@/lib/supabase/server";
 import { FpBand } from "@/components/FpBand";
 import { Icon } from "@/components/Icons";
 import { HomeVisual } from "@/components/Mockups";
@@ -13,8 +14,13 @@ export default async function Home() {
   const cardIcons = [["store", "t-brand"], ["sparkles", "t-accent"], ["chart", "t-money"]] as const;
   const howIcons = ["store", "share", "bag"] as const;
   const trustIcons = ["receipt", "refresh", "lock", "shield"] as const;
+  const origin = await getOrigin();
   return (
     <PublicPage path="/">
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [
+        { "@type": "Organization", "@id": `${origin}/#org`, name: "LINKUP", url: origin, logo: `${origin}/icons/icon-512.png` },
+        { "@type": "WebSite", "@id": `${origin}/#site`, name: "LINKUP", url: origin, inLanguage: locale === "he" ? "he-IL" : "en", publisher: { "@id": `${origin}/#org` } },
+      ] }} />
       <section className="hero hero-split container">
         <div className="hero-copy">
           <h1>{h.title}</h1>

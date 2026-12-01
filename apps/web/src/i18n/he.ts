@@ -7,6 +7,7 @@ export const he = {
   slogan: "משלמים רק על מכירות שקרו באמת", // store value proposition only — not the brand line
   brand: "חנויות ויוצרי תוכן צומחים יחד",
   common: {
+    accessibility: "הצהרת נגישות", skip: "דילוג לתוכן",
     testAccount: "חשבון בדיקה",
     stores: "לחנויות", creators: "למשפיענים", login: "כניסה", logout: "יציאה", start: "מתחילים בחינם",
     save: "שמירה", saved: "נשמר", cancel: "ביטול", back: "חזרה", continue: "המשך", copy: "העתקה", copied: "הועתק ✓",
@@ -307,6 +308,8 @@ export const he = {
     formTitle: "שם ההצעה", formTitlePh: "למשל: תכשיטים בעבודת יד", description: "ספרו קצת על ההצעה", commission: "עמלה למשפיען",
     commissionHelp: "זה האחוז שהמשפיען ירוויח ממכירות מזכות.", discountHelp: "זו ההטבה שהלקוחות יקבלו באמצעות הקופון.",
     discount: "הנחה ללקוחות", autoApprove: "לאשר משפיענים באופן אוטומטי", autoApproveHelp: "משפיענים שעומדים בתנאי ההצעה יוכלו להצטרף בלי להמתין לאישור ידני.",
+    programTitle: "דף תוכנית השותפים שלכם", programText: "דף ציבורי שמסביר למשפיענים מה הם מרוויחים ואיך מצטרפים. שתפו אותו באינסטגרם, בסטורי ובקבוצות, והוא מופיע גם בגוגל.",
+    programShare: (store: string, url: string) => `מחפשים שותפים ל-${store}! מרוויחים עמלה על כל מכירה שאתם מביאים, והעוקבים שלכם מקבלים הנחה. כל הפרטים והצטרפות: ${url}`,
     successTitle: "ההצעה שלכם באוויר!", successText: "עכשיו אפשר להזמין משפיענים להתחיל לקדם את החנות.", successCta: "הזמנת משפיענים",
     publish: "פרסום ההצעה", pause: "השהיה", live: "מפורסם", paused: "מושהה", ended: "הסתיים",
     termsNote: "שינוי עמלה חל רק על שותפים חדשים. שותפים קיימים ממשיכים בתנאים שאישרו.",
@@ -430,9 +433,11 @@ export const he = {
     formats: { whatsapp: "וואטסאפ", story: "סטורי", post: "פוסט" } as Record<string, string>,
     text: "הטקסט", image: "תמונה לסטורי", download: "הורדת התמונה", shareNow: "שיתוף",
     wa: (store: string, code: string, pct: number, link: string, product?: string) =>
-      `${product ? `מצאתי את ${product} ב-${store} ` : `גיליתי את ${store} `}ויש לי בשבילכם ${pct}% הנחה 🎁\nקוד: ${code}\n${link}`,
+      `${product ? `${product} מ-${store}` : `${store}`}: ${pct}% הנחה עם הקוד שלי 🎁\nקוד: ${code}\n${link}\n\n(פרסומת · ${store})`,
     post: (store: string, code: string, pct: number, link: string, product?: string) =>
-      `${product ? `${product} — ` : ""}אחד הדברים שהכי אהבתי לאחרונה מ-${store} ✨\n\nקוד ${code} נותן ${pct}% הנחה.\n${link}`,
+      `${product ? `${product} מ-${store} ✨` : `${store} ✨`}\n\nקוד ${code} נותן ${pct}% הנחה.\n${link}\n\n#פרסומת · בשיתוף ${store}`,
+    adNote: "המילה \"פרסומת\" ושם החנות נשארים בטקסט ובתמונה: לפי הנחיות הרשות להגנת הצרכן, צריך שיהיה ברור שזה שיתוף פעולה מסחרי. כדאי לשתף בסטטוס, בסטורי או בקבוצה שאתם מנהלים, ולא בהודעה אישית למי שלא ביקש.",
+    ad: "פרסומת",
     storyCta: "קוד הנחה", swipe: "לקנייה בקישור",
   },
   money: {
@@ -470,7 +475,7 @@ export const he = {
     balance: "יתרה", earned: "נצבר", paid: "שולם/קוזז", referrals: "מי הצטרף דרכך", none: "עוד אף אחד. שתפו את הקישור עם חנות או משפיען שאתם מכירים.",
     state: { waiting_first_sale: "ממתין למכירה מזכה", earning: "זכאי לתגמול", completed: "התקופה הסתיימה", expired: "אינו זכאי לפי תנאי התוכנית", not_eligible: "אינו זכאי לפי תנאי התוכנית" } as Record<string, string>,
     until: (d: string) => `עד ${d}`, deadline: (d: string) => `מכירה ראשונה עד ${d}`,
-    wa: (link: string) => `אני עובד/ת עם LINKUP — חנויות משלמות רק על מכירות שקרו באמת, ומשפיענים מרוויחים מכל מכירה. הצטרפות בחינם: ${link}`,
+    wa: (link: string) => `אני עובד/ת עם LINKUP — חנויות משלמות רק על מכירות שקרו באמת, ומשפיענים מרוויחים מכל מכירה. הצטרפות בחינם: ${link}\n(קישור הפניה: אם תצטרפו, אקבל תגמול מ-LINKUP)`,
     closed: "ההרשמה לתוכנית סגורה כרגע. הפניות קיימות ממשיכות כרגיל.",
     howPaid: "התגמול מקוזז מהחשבון החודשי שלך (לחנויות), או מועבר בהעברה כשהיתרה מעל ₪100.",
   },

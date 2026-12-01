@@ -4,7 +4,7 @@ import { trackShare } from "@/app/app/actions";
 
 type Props = {
   org: string; store: string; code: string; discount: number; link: string; product?: { name: string; img: string | null };
-  dir: "rtl" | "ltr"; labels: { cta: string; swipe: string; download: string; share: string };
+  dir: "rtl" | "ltr"; labels: { cta: string; swipe: string; ad: string; download: string; share: string };
 };
 
 /** Draws a 1080×1920 story image in the browser (fonts already loaded, no server rendering needed). */
@@ -22,6 +22,10 @@ export function StoryMaker({ org, store, code, discount, link, product, dir, lab
       g.addColorStop(0, "#16142b"); g.addColorStop(.55, "#3b2aa8"); g.addColorStop(1, "#ff6b4a");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.direction = dir; x.textAlign = "center"; x.fillStyle = "#fff";
+      // Ad disclosure, always on the image (consumer-protection guidance: the word "advertisement" + the business name)
+      x.save(); x.font = "600 34px Rubik, sans-serif"; const adTxt = `${labels.ad} · ${store}`; const aw = x.measureText(adTxt).width + 56;
+      x.fillStyle = "rgba(255,255,255,.92)"; x.beginPath(); x.roundRect((W - aw) / 2, 70, aw, 64, 32); x.fill();
+      x.fillStyle = "#16142b"; x.fillText(adTxt, W / 2, 114); x.restore();
       x.font = "600 52px Rubik, sans-serif"; x.fillText(store, W / 2, 210);
       let y = 300;
       if (product?.img) {
@@ -45,7 +49,7 @@ export function StoryMaker({ org, store, code, discount, link, product, dir, lab
       c.toBlob((b) => { if (b && !cancelled) setUrl(URL.createObjectURL(b)); }, "image/png");
     })();
     return () => { cancelled = true; };
-  }, [store, code, discount, link, product?.img, product?.name, dir, labels.cta, labels.swipe]);
+  }, [store, code, discount, link, product?.img, product?.name, dir, labels.cta, labels.swipe, labels.ad]);
 
   const share = async () => {
     if (!url) return;

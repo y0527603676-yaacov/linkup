@@ -8,6 +8,7 @@ export const en: Dict = {
   slogan: "Pay only for sales that really happened",
   brand: "Where stores and creators grow together",
   common: {
+    accessibility: "Accessibility", skip: "Skip to content",
     testAccount: "Test account",
     stores: "For stores", creators: "For creators", login: "Log in", logout: "Log out", start: "Start free",
     save: "Save", saved: "Saved", cancel: "Cancel", back: "Back", continue: "Continue", copy: "Copy", copied: "Copied ✓",
@@ -308,6 +309,8 @@ export const en: Dict = {
     formTitle: "Offer name", formTitlePh: "e.g. Handmade jewelry", description: "Tell us a little about the offer", commission: "Creator commission",
     commissionHelp: "The percentage the creator earns from qualifying sales.", discountHelp: "The benefit customers get with the coupon.",
     discount: "Customer discount", autoApprove: "Approve creators automatically", autoApproveHelp: "Creators who meet the offer terms can join without waiting for manual approval.",
+    programTitle: "Your partner program page", programText: "A public page that tells creators what they earn and how to join. Share it on Instagram, in stories and groups; it also shows up on Google.",
+    programShare: (store: string, url: string) => `${store} is looking for partners! Earn a commission on every sale you bring, and your followers get a discount. Details and sign-up: ${url}`,
     successTitle: "Your offer is live!", successText: "Now you can invite creators to start promoting your store.", successCta: "Invite creators",
     publish: "Publish the offer", pause: "Pause", live: "Live", paused: "Paused", ended: "Ended",
     termsNote: "A commission change applies to new partners only. Existing partners keep the terms they accepted.",
@@ -431,9 +434,11 @@ export const en: Dict = {
     formats: { whatsapp: "WhatsApp", story: "Story", post: "Post" },
     text: "Text", image: "Story image", download: "Download image", shareNow: "Share",
     wa: (store: string, code: string, pct: number, link: string, product?: string) =>
-      `${product ? `I found ${product} at ${store} ` : `I discovered ${store} `}and I have ${pct}% off for you 🎁\nCode: ${code}\n${link}`,
+      `${product ? `${product} from ${store}` : `${store}`}: ${pct}% off with my code 🎁\nCode: ${code}\n${link}\n\n(Ad · ${store})`,
     post: (store: string, code: string, pct: number, link: string, product?: string) =>
-      `${product ? `${product} — ` : ""}one of my favourite finds lately from ${store} ✨\n\nCode ${code} gives you ${pct}% off.\n${link}`,
+      `${product ? `${product} from ${store} ✨` : `${store} ✨`}\n\nCode ${code} gives you ${pct}% off.\n${link}\n\n#ad · in partnership with ${store}`,
+    adNote: "Keep the word \"Ad\" and the store name in the text and image: consumer-protection rules require that a paid partnership is clear. Share in your status, story or a group you run, not as a private message to people who didn't ask.",
+    ad: "Ad",
     storyCta: "Discount code", swipe: "Shop via the link",
   },
   money: {
@@ -471,7 +476,7 @@ export const en: Dict = {
     balance: "Balance", earned: "Earned", paid: "Paid / offset", referrals: "Who joined through you", none: "No one yet. Share your link with a store or creator you know.",
     state: { waiting_first_sale: "Awaiting a qualifying sale", earning: "Eligible for a reward", completed: "Period ended", expired: "Not eligible under the program terms", not_eligible: "Not eligible under the program terms" },
     until: (d: string) => `until ${d}`, deadline: (d: string) => `first sale by ${d}`,
-    wa: (link: string) => `I work with LINKUP — stores pay only for sales that really happened, and creators earn from every sale. Join free: ${link}`,
+    wa: (link: string) => `I work with LINKUP — stores pay only for sales that really happened, and creators earn from every sale. Join free: ${link}\n(Referral link: if you join, I get a reward from LINKUP)`,
     closed: "New sign-ups to the program are currently closed. Existing referrals continue as usual.",
     howPaid: "Rewards are offset against your monthly payment request (stores), or transferred once your balance is above ₪100.",
   },

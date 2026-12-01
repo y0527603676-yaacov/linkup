@@ -4,6 +4,8 @@ import { loadApp } from "@/lib/orgs";
 import { errorText, pct, shortDate } from "@/lib/format";
 import { saveOffer, createCampaign, setOpportunityStatus } from "../actions";
 import { TzInput } from "@/components/TzInput";
+import { ShareButtons } from "@/components/ShareButtons";
+import { getOrigin } from "@/lib/supabase/server";
 
 type Opp = { id: string; kind: string; title: string; description: string | null; commission_bps: number; coupon_discount_pct: number;
   auto_approve: boolean; status: string; starts_at: string; ends_at: string | null; product_ids: string[] };
@@ -25,6 +27,9 @@ export default async function Offer({ searchParams }: { searchParams: Promise<Re
   const today = new Date().toISOString().slice(0, 10);
   const in7 = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
   const ro = !status.is_admin;
+  // The store's public partner-program page (/p/<slug>): shown once the offer is live. Test activities have none.
+  const { data: slugRow } = await sb.from("organizations").select("slug").eq("id", org.id).maybeSingle();
+  const programUrl = standing?.status === "live" && !org.isTest && slugRow?.slug ? `${await getOrigin()}/p/${slugRow.slug}` : null;
 
   return (
     <AppShell ctx={ctx} active="offer" path="/app/offer">
@@ -39,6 +44,16 @@ export default async function Offer({ searchParams }: { searchParams: Promise<Re
           <div><a className="btn btn-primary btn-sm" href={`/app/invite?org=${org.id}`}>{o.successCta}</a></div>
         </div>
       ) : sp.ok ? <Alert kind="ok" text={t.common.saved} /> : null}
+
+      {programUrl && (
+        <div className="card stack" style={{ marginBottom: 16 }}>
+          <b>{o.programTitle}</b>
+          <p className="small muted" style={{ margin: 0 }}>{o.programText}</p>
+          <a href={programUrl} target="_blank" rel="noopener" dir="ltr" style={{ wordBreak: "break-all" }}>{programUrl.replace(/^https?:\/\//, "")}</a>
+          <ShareButtons org={org.id} text={o.programShare(org.name, programUrl)} copyText={programUrl}
+            labels={{ wa: t.common.shareWhatsapp, copy: t.common.copy, copied: t.common.copied }} event="referral_link_shared" />
+        </div>
+      )}
 
       <form action={saveOffer} className="card stack">
         <input type="hidden" name="org" value={org.id} />

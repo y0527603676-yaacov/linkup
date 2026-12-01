@@ -20,6 +20,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   const tab = ["overview", "orgs", "finance", "settings"].includes(sp.tab ?? "") ? sp.tab! : "overview";
   const { data: pov } = tab === "overview" || tab === "orgs" ? await sb.rpc("admin_pilot_overview", { p_include_test: sp.test === "1" }) : { data: null };
   const { data: ts } = await sb.rpc("admin_test_signups");
+  const { data: srcData } = tab === "overview" ? await sb.rpc("admin_signup_sources", { p_days: 30 }) : { data: null };
+  const sources = (srcData ?? []) as { source: string; campaign: string; signups: number; stores: number; creators: number }[];
   const { data: oa } = tab === "overview" ? await sb.rpc("admin_ops_alerts") : { data: null };
   const opsAlerts = (oa ?? []) as { id: string; kind: string; org: string | null; detail: string | null; first_seen: string; occurrences: number }[];
   const [{ data: cf }, { data: chq }] = tab === "overview" ? await Promise.all([sb.rpc("connect_funnel_stats", { p_days: 30 }), sb.rpc("admin_connect_help")]) : [{ data: null }, { data: null }];
@@ -62,6 +64,15 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
           {!opsAlerts.length ? <p className="small muted">{a.alertsNone}</p> : <div className="list">{opsAlerts.map((x) => (
             <div className="item" key={x.id}><div className="grow"><div className="title">{a.alertKinds[x.kind] ?? x.kind}</div>
               <div className="meta">{[x.org, x.detail].filter(Boolean).join(" · ")} · {a.alertsSince} {shortDate(x.first_seen, locale)}</div></div></div>))}</div>}
+        </section>
+      )}
+      {tab === "overview" && (
+        <section className="section"><H>{locale === "he" ? "הרשמות לפי מקור (30 יום)" : "Sign-ups by source (30 days)"}</H>
+          {!sources.length ? <p className="small muted">{locale === "he" ? "עוד אין הרשמות שהגיעו מקישור עם תיוג קמפיין (utm). כדי למדוד מודעה, הוסיפו לקישור שלה ?utm_source=facebook&utm_campaign=<שם>." : "No sign-ups from a tagged campaign link (utm) yet. To measure an ad, add ?utm_source=facebook&utm_campaign=<name> to its link."}</p>
+            : <div className="table-wrap"><table className="table"><thead><tr>
+                <th>{locale === "he" ? "מקור" : "Source"}</th><th>{locale === "he" ? "קמפיין" : "Campaign"}</th>
+                <th>{locale === "he" ? "הרשמות" : "Sign-ups"}</th><th>{locale === "he" ? "חנויות" : "Stores"}</th><th>{locale === "he" ? "משפיענים" : "Creators"}</th></tr></thead>
+                <tbody>{sources.map((r, i) => <tr key={i}><td dir="ltr">{r.source}</td><td dir="ltr">{r.campaign}</td><td>{r.signups}</td><td>{r.stores}</td><td>{r.creators}</td></tr>)}</tbody></table></div>}
         </section>
       )}
       {tab === "overview" && C && (

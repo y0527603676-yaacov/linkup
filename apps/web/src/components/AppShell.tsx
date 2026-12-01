@@ -65,7 +65,7 @@ export function AppShell({ ctx, active, children, path }: { ctx: Ctx; active: Na
             </Link>
           </div>
         </header>
-        <main className="app-page"><InstallPrompt copy={t.install} />{children}<Suspense fallback={null}><Moment copy={t.moments} org={org.id} isStore={isStore} /></Suspense></main>
+        <main id="main" tabIndex={-1} className="app-page"><InstallPrompt copy={t.install} />{children}<Suspense fallback={null}><Moment copy={t.moments} org={org.id} isStore={isStore} /></Suspense></main>
       </div>
       <nav className="bottom-nav" aria-label="app-mobile">
         {bottom.filter(visible).map((k) => (

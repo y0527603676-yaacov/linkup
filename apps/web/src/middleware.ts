@@ -3,7 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, AUTH_COOKIE } from "@/lib/supabase/env";
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // Pass the path and an explicit ?lang= to server components (canonical/hreflang URLs, language per URL).
+  const reqHeaders = new Headers(request.headers);
+  reqHeaders.set("x-lk-path", request.nextUrl.pathname);
+  const qLang = request.nextUrl.searchParams.get("lang");
+  if (qLang === "he" || qLang === "en") reqHeaders.set("x-lk-lang", qLang); else reqHeaders.delete("x-lk-lang");
+  let response = NextResponse.next({ request: { headers: reqHeaders } });
   const url = SUPABASE_URL;
   const key = SUPABASE_PUBLISHABLE_KEY;
 
@@ -13,13 +18,21 @@ export async function middleware(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
         for (const { name, value } of list) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = NextResponse.next({ request: { headers: reqHeaders } });
         for (const { name, value, options } of list) response.cookies.set(name, value, options);
       },
     },
   });
   const { data } = await supabase.auth.getUser();
 
+  // Campaign labels from an ad (utm_*), kept first-party for 30 days and stored once against a new account at sign-in.
+  const sp = request.nextUrl.searchParams;
+  if (!data.user && sp.get("utm_source") && !request.nextUrl.pathname.startsWith("/api")) {
+    const clip = (v: string | null, n: number) => (v ?? "").replace(/[^\p{L}\p{N} _.\-]/gu, "").slice(0, n);
+    const src = { s: clip(sp.get("utm_source"), 80), m: clip(sp.get("utm_medium"), 80), c: clip(sp.get("utm_campaign"), 120),
+                  n: clip(sp.get("utm_content"), 120), l: request.nextUrl.pathname.slice(0, 200) };
+    response.cookies.set("lk_src", encodeURIComponent(JSON.stringify(src)), { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: AUTH_COOKIE.secure });
+  }
   if (!data.user && request.nextUrl.pathname.startsWith("/app")) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
