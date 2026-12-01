@@ -5,7 +5,7 @@ import { getOrigin } from "@/lib/supabase/server";
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const origin = await getOrigin();
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/app", "/api/", "/auth/", "/login", "/o/", "/join/", "/team/", "/r/", "/legal/accept"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/app", "/api/", "/auth/", "/login", "/o/", "/join/", "/team/", "/r/", "/legal/accept", "/email/"] }],
     sitemap: `${origin}/sitemap.xml`,
     host: origin,
   };

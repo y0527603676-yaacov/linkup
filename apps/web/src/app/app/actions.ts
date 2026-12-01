@@ -581,3 +581,11 @@ export async function removePushSubscription(endpoint: string) {
   const { error } = await sb.rpc("push_unsubscribe", { p_endpoint: endpoint });
   return { ok: !error };
 }
+
+export async function setEmailUpdates(form: FormData) {
+  const org = str(form, "org");
+  const sb = await getSupabase();
+  await sb.rpc("email_pref_set", { p_enabled: str(form, "enabled") === "1" });
+  revalidatePath("/app/notifications");
+  redirect(back("/app/notifications", org));
+}

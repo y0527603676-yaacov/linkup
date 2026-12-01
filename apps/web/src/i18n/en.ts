@@ -490,6 +490,15 @@ export const en: Dict = {
   },
   settings: { title: "Settings", name: "Name", website: "Website", description: "Description", logo: "Logo URL (https)", locale: "Language", saved: "Changes saved" },
   notifications: {
+    email: {
+      title: "Email updates", on: (e: string) => `Sent to ${e}: sales, new partners, requests and commission payments.`, off: "Email updates are off.",
+      turnOn: "Turn on", turnOff: "Turn off",
+    },
+    unsub: {
+      title: "Stop email updates", lead: "The button below stops LINKUP updates to this address. In-app notifications continue.",
+      button: "Stop email updates", done: "Email updates are off.", doneNote: "You can turn them back on any time on the updates screen in the app.",
+      invalid: "This link is invalid or expired. You can turn off email updates on the updates screen in the app.", toApp: "Go to updates",
+    },
     push: {
       title: "An alert for every sale", lead: "Want to know the moment a sale comes in? Turn on alerts on this device.",
       enable: "Turn on alerts", enabling: "Turning on…", on: "Great! You'll get an alert for every sale on this device.", off: "Alerts are off on this device.",
