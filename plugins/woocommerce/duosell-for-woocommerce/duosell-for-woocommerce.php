@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Duosell for WooCommerce
- * Plugin URI: https://duosell.app
+ * Plugin URI: https://duosell.app/stores
  * Description: Connects your WooCommerce store to Duosell: personal coupons for creators, 30-day referral tracking and secure sales reporting.
  * Version: 1.0.0
  * Requires at least: 6.4
