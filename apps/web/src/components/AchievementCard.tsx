@@ -44,7 +44,7 @@ export function AchievementCard({ org, amount, link, referral, dir, copy }: {
         x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
       }
       x.direction = dir; x.textAlign = "center"; x.fillStyle = "#fff";
-      x.font = "800 64px Rubik, sans-serif"; x.fillText("LINKUP", W / 2, 150);
+      x.font = "800 64px Rubik, sans-serif"; x.fillText("Duosell", W / 2, 150);
       x.font = "200px sans-serif"; x.fillText("🎉", W / 2, 620);
       const fit = (txt: string, weight: number, size: number, max: number) => {
         do { x.font = `${weight} ${size}px Rubik, sans-serif`; size -= 2; } while (x.measureText(txt).width > max && size > 20);

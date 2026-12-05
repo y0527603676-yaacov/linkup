@@ -6,7 +6,7 @@ import { removePaymentMethod } from "../actions";
 type Billing = { provider: string; auto_enabled: boolean; payment_terms_days: number;
   method: { brand: string | null; last4: string | null; exp_month: number | null; exp_year: number | null; charge_timing: string; charge_days: number | null; authorized_at: string } | null };
 
-/** The store's one-time payment method for the LINKUP fee and the charge timing it chose. */
+/** The store's one-time payment method for the Duosell fee and the charge timing it chose. */
 export function BillingCard({ t, locale, orgId, billing }: { t: Dict; locale: "he" | "en"; orgId: string; billing: Billing }) {
   const b = t.billing;
   const sim = process.env.BILLING_SIMULATION === "true" && billing.provider === "simulated";

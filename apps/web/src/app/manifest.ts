@@ -4,8 +4,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/app",
-    name: "LINKUP",
-    short_name: "LINKUP",
+    name: "Duosell",
+    short_name: "Duosell",
     description: "חנויות ומשפיענים צומחים יחד",
     lang: "he",
     dir: "rtl",

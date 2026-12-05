@@ -18,8 +18,8 @@ export default async function Home() {
   return (
     <PublicPage path="/">
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
-        { "@type": "Organization", "@id": `${origin}/#org`, name: "LINKUP", url: origin, logo: `${origin}/icons/icon-512.png` },
-        { "@type": "WebSite", "@id": `${origin}/#site`, name: "LINKUP", url: origin, inLanguage: locale === "he" ? "he-IL" : "en", publisher: { "@id": `${origin}/#org` } },
+        { "@type": "Organization", "@id": `${origin}/#org`, name: "Duosell", url: origin, logo: `${origin}/icons/icon-512.png` },
+        { "@type": "WebSite", "@id": `${origin}/#site`, name: "Duosell", url: origin, inLanguage: locale === "he" ? "he-IL" : "en", publisher: { "@id": `${origin}/#org` } },
       ] }} />
       <section className="hero hero-split container">
         <div className="hero-copy">

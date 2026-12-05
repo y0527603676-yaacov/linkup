@@ -112,7 +112,7 @@ export function CreatorVisual({ t, locale }: { t: Dict; locale: L }) {
   );
 }
 
-/** Stores: LINKUP LAUNCH – a campaign notification as partners receive it. */
+/** Stores: Duosell LAUNCH – a campaign notification as partners receive it. */
 export function LaunchVisual({ t }: { t: Dict }) {
   return (
     <figure className="viz viz-launch" role="img" aria-label={`${t.demo.badge}: ${t.notifications.kinds.campaign_launched}`}>

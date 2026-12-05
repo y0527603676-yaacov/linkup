@@ -1,11 +1,11 @@
-/* LINKUP service worker: shows push notifications only. No caching and no offline storage. */
+/* Duosell service worker: shows push notifications only. No caching and no offline storage. */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
   let m = {};
-  try { m = event.data ? event.data.json() : {}; } catch (_) { m = { title: "LINKUP", body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(m.title || "LINKUP", {
+  try { m = event.data ? event.data.json() : {}; } catch (_) { m = { title: "Duosell", body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(m.title || "Duosell", {
     body: m.body || "",
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",

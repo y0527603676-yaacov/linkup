@@ -3,8 +3,8 @@ import { useState } from "react";
 
 type L = { sale: string; commission: string; fee: string; keep: string; note: string };
 
-/** Illustration only. The LINKUP fee slider starts at the current founders rate (2%); the real rate is set by the terms.
- *  Formula (unchanged): creator = sale × commission%, LINKUP = sale × fee%, left = sale − creator − LINKUP. */
+/** Illustration only. The Duosell fee slider starts at the current founders rate (2%); the real rate is set by the terms.
+ *  Formula (unchanged): creator = sale × commission%, Duosell = sale × fee%, left = sale − creator − Duosell. */
 export function PriceCalc({ l, locale }: { l: L; locale: "he" | "en" }) {
   const [sale, setSale] = useState(1000);
   const [rate, setRate] = useState(10);

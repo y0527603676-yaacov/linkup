@@ -7,7 +7,7 @@ export const SHOPIFY_SCOPES = "read_orders,read_products,write_discounts,write_p
 export const shopifyAppOffered = (shop?: string | null) =>
   process.env.LINKUP_SHOPIFY_APP === "1" || (!!shop && APP_TEST_SHOPS.includes(shop.toLowerCase()));
 
-/** LINKUP's "apps" edge function. Uses the same project URL as the rest of the app (env var, else the project's
+/** Duosell's "apps" edge function. Uses the same project URL as the rest of the app (env var, else the project's
  *  public URL), so a missing NEXT_PUBLIC_SUPABASE_URL in a deployment can never produce a relative "undefined/..." path. */
 export function appsFunctionBase(base: string = SUPABASE_URL): string {
   const u = new URL(base);

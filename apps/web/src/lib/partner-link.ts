@@ -1,16 +1,16 @@
 /** Where a creator's personal link (/r/CODE) sends the visitor.
  *  - Always: the store address with lku=CODE (creator) and lkt=<visit time>, plus standard UTM tags.
- *    WooCommerce: the LINKUP plugin keeps a first-party cookie for the agreement's attribution window.
- *    Shopify: the order's landing page / Shopify's customer journey carries lku+lkt; the LINKUP theme app embed (when
- *    enabled) also stores it as a cart attribute. Wix: LINKUP's embedded script keeps it until Wix's Purchase event.
- *    Shopify: LINKUP's app pixel (switched on by the app at install) keeps it and reports Shopify's checkout_completed.
+ *    WooCommerce: the Duosell plugin keeps a first-party cookie for the agreement's attribution window.
+ *    Shopify: the order's landing page / Shopify's customer journey carries lku+lkt; the Duosell theme app embed (when
+ *    enabled) also stores it as a cart attribute. Wix: Duosell's embedded script keeps it until Wix's Purchase event.
+ *    Shopify: Duosell's app pixel (switched on by the app at install) keeps it and reports Shopify's checkout_completed.
  *    Shopify also keeps UTM parameters in the order's customer journey: utm_content carries the signed visit
  *    ("lk1.<time>.<signature>") so the server can attribute without the pixel.
  *  - Only if the STORE chose it (off by default) and its creator coupon gives a discount confirmed in the shop: Shopify's
  *    official shareable discount link (/discount/CODE?redirect=…), which applies the coupon automatically. */
 import { createHmac } from "node:crypto";
 
-/** LINKUP's signature on a visit (must match signVisit in supabase/functions/apps/core.ts). */
+/** Duosell's signature on a visit (must match signVisit in supabase/functions/apps/core.ts). */
 export function signVisit(secret: string, code: string, at: number): string {
   return createHmac("sha256", secret).update(`${code}|${at}`).digest().subarray(0, 16).toString("base64url");
 }
@@ -29,7 +29,7 @@ export function partnerDestination(r: ResolvedLink, nowSec = Math.floor(Date.now
   landing.searchParams.set("utm_medium", "partner");
   landing.searchParams.set("utm_campaign", r.code);
   // Signed copy in a UTM field: Shopify keeps UTM parameters in the order's customer journey (it drops lku/lkt/lks),
-  // so LINKUP can verify the visit on the server without the pixel. Same signature, so it can't be forged.
+  // so Duosell can verify the visit on the server without the pixel. Same signature, so it can't be forged.
   // Shopify only: links to other platforms (e.g. WooCommerce) stay exactly as before.
   if (secret && r.platform === "shopify") landing.searchParams.set("utm_content", `lk1.${nowSec}.${signVisit(secret, r.code, nowSec)}`);
   if (r.platform === "shopify" && r.discount_link) {

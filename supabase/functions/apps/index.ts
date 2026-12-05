@@ -1,13 +1,13 @@
-// LINKUP ↔ Shopify / Wix apps. Deployed with verify_jwt = false: every route authenticates itself.
+// Duosell ↔ Shopify / Wix apps. Deployed with verify_jwt = false: every route authenticates itself.
 //   GET  /apps/shopify/install    Start: adds the Client ID and sends the owner to Shopify's approval screen
 //   GET  /apps/shopify/open       Opened from Shopify admin (signed): finish a missing connection with one click
 //   POST /apps/shopify/check      Live status of the signed-in owner's Shopify connection (user JWT; read-only toward Shopify)
-//   GET  /apps/shopify/callback   Shopify OAuth redirect (HMAC-verified query + one-time LINKUP state)
+//   GET  /apps/shopify/callback   Shopify OAuth redirect (HMAC-verified query + one-time Duosell state)
 //   POST /apps/shopify/webhook    Shopify webhooks (X-Shopify-Hmac-Sha256), incl. mandatory privacy webhooks
-//   GET  /apps/wix/callback       Wix install redirect (instanceId + one-time LINKUP state)
+//   GET  /apps/wix/callback       Wix install redirect (instanceId + one-time Duosell state)
 //   POST /apps/wix/webhook        Wix webhooks (JWT signed by Wix)
-//   POST /apps/shopify/ref        Purchase event from LINKUP's Shopify app pixel (order re-read from Shopify's Admin API)
-//   POST /apps/wix/ref            Personal-link beacon from LINKUP's Wix embedded script (order re-read from Wix's API)
+//   POST /apps/shopify/ref        Purchase event from Duosell's Shopify app pixel (order re-read from Shopify's Admin API)
+//   POST /apps/wix/ref            Personal-link beacon from Duosell's Wix embedded script (order re-read from Wix's API)
 //   POST /apps/cron/sync          Scheduled sync (X-LinkUp-Cron = LINKUP_CRON_SECRET): health, coupons, products
 // OFF by default: every route answers 503 until LINKUP_APPS_ENABLED=1 is set as a function secret, and each platform
 // also needs its own credentials (SHOPIFY_API_KEY / SHOPIFY_API_SECRET, WIX_APP_ID / WIX_APP_SECRET / WIX_PUBLIC_KEY)
@@ -31,7 +31,7 @@ const cfg: Config = {
   cronSecret: Deno.env.get("LINKUP_CRON_SECRET") ?? undefined,
   refSecret: Deno.env.get("LINKUP_REF_SECRET") ?? undefined,
   claimHours: Number(Deno.env.get("LINKUP_LINK_CLAIM_HOURS") ?? "72") || 72,
-  // Controlled activation: only LINKUP's development store, unless the list is changed on purpose.
+  // Controlled activation: only Duosell's development store, unless the list is changed on purpose.
   allowedShops: (Deno.env.get("LINKUP_APPS_ALLOWED_SHOPS") ?? "linkup-test.myshopify.com").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
   // Signed UTM copy of a personal-link visit (server-side attribution without the pixel): development store only until
   // Shopify's behaviour is proven with real orders. Widen on purpose with LINKUP_UTM_SHOPS.

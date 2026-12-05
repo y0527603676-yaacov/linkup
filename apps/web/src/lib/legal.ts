@@ -3,7 +3,7 @@ import { getSupabase } from "./supabase/server";
 
 /** Operator details exactly as stated in the legal package (LINKUP_legal_package_2026-11-10.md). */
 export const OPERATOR =
-  "Operator / מפעיל: maayan shpergel, עוסק מורשה 037093390, trading as heleni jewelry. LINKUP is a brand, not a corporation. Address: yefe nof 37, sefat, israel. Email: y0527603676@gmail.com. Phone: 0525080979. Preferred channel: website contact form.";
+  "Operator / מפעיל: maayan shpergel, עוסק מורשה 037093390, trading as heleni jewelry. Duosell (formerly LINKUP) is a brand, not a corporation. Address: yefe nof 37, sefat, israel. Email: y0527603676@gmail.com. Phone: 0525080979. Preferred channel: website contact form.";
 
 export type Doc = { doc_key: string; locale: string; version: number; title: string; effective_from: string | null; published_at: string | null; sort_order: number };
 

@@ -1,6 +1,6 @@
 /**
- * Provider-neutral payment layer for collecting the LINKUP fee. Only this folder talks to providers;
- * the database holds the rules (what to charge, when, retries, what is paid). Card numbers never reach LINKUP.
+ * Provider-neutral payment layer for collecting the Duosell fee. Only this folder talks to providers;
+ * the database holds the rules (what to charge, when, retries, what is paid). Card numbers never reach Duosell.
  */
 export type ChargeRequest = { chargeId: string; invoiceId: string; amountMinor: number; currency: string; tokenRef: string; idempotencyKey: string;
   /** The payment request being paid: the fee and its VAT are documented in full; an offset needs separate documents. */
@@ -24,7 +24,7 @@ export interface PaymentProvider {
   findCharge?(invoiceId: string): Promise<{ providerRef: string; document?: IssuedDocument } | null>;
   /** Verifies a webhook's signature and normalises it. Returns null when the signature is not valid. */
   parseWebhook(headers: Headers, rawBody: string): Promise<{ eventId: string; kind: string; payload: Record<string, unknown>;
-    /** When the event says how a LINKUP payment request's charge ended. */
+    /** When the event says how a Duosell payment request's charge ended. */
     apply?: { invoiceId: string; outcome: "succeeded" | "failed"; providerRef: string | null } } | null>;
 }
 

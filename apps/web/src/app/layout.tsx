@@ -23,20 +23,20 @@ export async function generateMetadata(): Promise<Metadata> {
   const en = `${path}?lang=en`;
   const og = locale === "en" ? "/brand/og-image-en.jpg" : "/brand/og-image.jpg";
   return {
-    title: { default: t.meta.title, template: "%s · LINKUP" },
+    title: { default: t.meta.title, template: "%s · Duosell" },
     // Hebrew at the plain address, English at ?lang=en, linked to each other for search engines.
     // The home page's tags are written in RootLayout: Next drops the query string from any root-path URL ("/?lang=en").
     alternates: path === "/" ? undefined : { canonical: locale === "en" ? en : path, languages: { he: path, en, "x-default": path } },
     description: t.meta.description,
-    applicationName: "LINKUP",
-    appleWebApp: { capable: true, title: "LINKUP", statusBarStyle: "default" },
+    applicationName: "Duosell",
+    appleWebApp: { capable: true, title: "Duosell", statusBarStyle: "default" },
     metadataBase: new URL(origin),
     icons: {
       icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
     },
     openGraph: {
-      title: t.meta.title, description: t.meta.description, siteName: "LINKUP", locale: locale === "he" ? "he_IL" : "en_US", type: "website",
+      title: t.meta.title, description: t.meta.description, siteName: "Duosell", locale: locale === "he" ? "he_IL" : "en_US", type: "website",
       images: [{ url: og, width: 1200, height: 630, alt: t.meta.title }],
     },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: [og] },

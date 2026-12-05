@@ -23,9 +23,9 @@ export function buildMessage(n: Pending): Message {
     const partner = n.payload.partner ?? (en ? "a partner" : "שותף");
     const amount = money(n.order_minor, n.currency, n.locale);
     return en
-      ? { title: first ? "🎉 Your first sale through LINKUP!" : `New sale through ${partner} 🎉`,
+      ? { title: first ? "🎉 Your first sale through Duosell!" : `New sale through ${partner} 🎉`,
           body: `${first ? `${partner} brought an order` : "An order"}${amount ? ` of ${amount}` : ""}. The commission is recorded and approved after the return window.`, url, tag }
-      : { title: first ? "🎉 המכירה הראשונה שלכם דרך LINKUP!" : `מכירה חדשה דרך ${partner} 🎉`,
+      : { title: first ? "🎉 המכירה הראשונה שלכם דרך Duosell!" : `מכירה חדשה דרך ${partner} 🎉`,
           body: `${first ? `${partner} הביא/ה הזמנה` : "הזמנה"}${amount ? ` בסך ${amount}` : ""}. העמלה נרשמה ותאושר אחרי חלון ההחזרות.`, url, tag };
   }
   const store = n.payload.store ?? (en ? "a store" : "חנות");

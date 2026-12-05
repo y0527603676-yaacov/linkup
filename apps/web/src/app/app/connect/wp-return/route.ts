@@ -9,7 +9,7 @@ export const maxDuration = 60;
 /**
  * WordPress sends the store owner back here after its own approval page (Application Passwords).
  * The temporary password arrives in this request only: it is used once, server-side, to install/activate/configure the
- * LINKUP Connector, then deleted in WordPress (wpSetup always revokes it). It is never stored or logged, and the owner is
+ * Duosell Connector, then deleted in WordPress (wpSetup always revokes it). It is never stored or logged, and the owner is
  * redirected at once to a clean URL so it does not stay in the browser history either.
  */
 export async function GET(req: NextRequest) {
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     await finish("expired", {});
     return done({ wp: "expired" });
   }
-  // The approval must come from the site the owner named in LINKUP (same host), never another one.
+  // The approval must come from the site the owner named in Duosell (same host), never another one.
   let host = "";
   try { host = new URL(q.get("site_url") ?? "").host; } catch { /* invalid */ }
   if (!host || host !== new URL(c.site_url).host) {

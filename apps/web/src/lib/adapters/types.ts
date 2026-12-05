@@ -1,5 +1,5 @@
 /**
- * Universal Connect: the one order format LINKUP's engine accepts (public.ingest_order_event).
+ * Universal Connect: the one order format Duosell's engine accepts (public.ingest_order_event).
  * Every platform adapter only maps its own data to this shape; fees, attribution and the ledger never change per platform.
  */
 export type NormalizedOrder = {

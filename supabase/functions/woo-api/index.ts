@@ -1,4 +1,4 @@
-// LINKUP ↔ WooCommerce without a plugin. Deployed with verify_jwt = false: every route authenticates itself.
+// Duosell ↔ WooCommerce without a plugin. Deployed with verify_jwt = false: every route authenticates itself.
 //   POST /woo-api/auth-callback  WooCommerce delivers API keys; one-time state (WooCommerce "user_id") required
 //   POST /woo-api/webhook?c=ID    WooCommerce webhook; HMAC signature with the per-connection secret
 //   POST /woo-api/sync            scheduler / "sync now"; x-linkup-cron token from Vault

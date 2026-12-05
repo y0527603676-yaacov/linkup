@@ -4,7 +4,7 @@ import { toMinor } from "./types";
 
 /**
  * Shopify adapter (prepared, not active). Maps the Admin API order webhook (orders/create, orders/updated,
- * orders/cancelled, refunds/create via the order) to LINKUP's format, and verifies X-Shopify-Hmac-Sha256.
+ * orders/cancelled, refunds/create via the order) to Duosell's format, and verifies X-Shopify-Hmac-Sha256.
  * Needs to be confirmed end to end on a Shopify development store before it is offered to stores.
  */
 type Money = { shop_money?: { amount?: string } };

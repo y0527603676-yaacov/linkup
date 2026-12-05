@@ -40,7 +40,9 @@ export function morningEnv(e: Record<string, string | undefined> = process.env):
 }
 
 /** Reference placed in the document description so a lost charge can be found again (one charge per request). */
-export const chargeRef = (invoiceId: string) => `LINKUP-${invoiceId}`;
+export const chargeRef = (invoiceId: string) => `DUOSELL-${invoiceId}`;
+/** The reference used before the rename (LINKUP → Duosell). */
+export const legacyChargeRef = (invoiceId: string) => `LINKUP-${invoiceId}`;
 const major = (minor: number) => Math.round(minor) / 100;
 
 export function morningClient(env: Env, f: Fetch = fetch) {
@@ -86,8 +88,8 @@ export function morningPayments(env: Env = morningEnv(), f: Fetch = fetch): Paym
         type: 320, amount: major(req.amountMinor), currency: "ILS", lang: env.lang,
         vatType: vatMinor === 0 ? 1 : 0,                       // 1 = exempt (verified zero-rate store); 0 = by business type
         description: chargeRef(req.invoiceId),
-        income: [{ description: "עמלת שירות LINKUP", quantity: 1, price: major(feeMinor), currency: "ILS", vatType: vatMinor === 0 ? 2 : 0 }],
-        remarks: `LINKUP payment request ${req.invoiceId}`,
+        income: [{ description: "עמלת שירות Duosell", quantity: 1, price: major(feeMinor), currency: "ILS", vatType: vatMinor === 0 ? 2 : 0 }],
+        remarks: `Duosell payment request ${req.invoiceId}`,
       });
       // 5xx or an unreadable answer: Morning may have charged → unknown, never a decline.
       if (r.status >= 500 || (r.status < 300 && !r.json.id)) {
@@ -105,10 +107,14 @@ export function morningPayments(env: Env = morningEnv(), f: Fetch = fetch): Paym
       return { ok: true, providerRef: String(r.json.transactionId ?? r.json.id), document: toDoc(r.json as { id: string; number: number }, feeMinor, vatMinor) };
     },
     async findCharge(invoiceId) {
-      const ref = chargeRef(invoiceId);
-      const r = await api.call<{ items?: { id: string; number: string; description?: string; amount?: number; vat?: number; url?: { origin?: string } }[] }>(
-        "/documents/search", { type: [320], description: ref, pageSize: 10 });
-      const d = (r.json.items ?? []).find((x) => x.description === ref);
+      // Current reference first, then the one used before the rename, so an earlier charge is never missed.
+      type Item = { id: string; number: string; description?: string; amount?: number; vat?: number; url?: { origin?: string } };
+      let d: Item | undefined;
+      for (const ref of [chargeRef(invoiceId), legacyChargeRef(invoiceId)]) {
+        const r = await api.call<{ items?: Item[] }>("/documents/search", { type: [320], description: ref, pageSize: 10 });
+        d = (r.json.items ?? []).find((x) => x.description === ref);
+        if (d) break;
+      }
       return d ? { providerRef: d.id, document: { docType: "tax_invoice_receipt", number: String(d.number), issuedOn: new Date().toISOString().slice(0, 10),
         amountMinor: Math.round(((d.amount ?? 0) - (d.vat ?? 0)) * 100), vatMinor: Math.round((d.vat ?? 0) * 100), providerDocId: d.id, url: d.url?.origin } } : null;
     },
@@ -125,7 +131,7 @@ export function morningPayments(env: Env = morningEnv(), f: Fetch = fetch): Paym
       if (!id || !topic) return null;
       const payload = JSON.parse(rawBody) as Record<string, any>;
       // A tax invoice-receipt carrying a LINKUP request reference = that request's charge went through.
-      const ref = typeof payload.description === "string" && payload.description.startsWith("LINKUP-") ? payload.description.slice(7) : null;
+      const ref = typeof payload.description === "string" && /^(DUOSELL|LINKUP)-/.test(payload.description) ? payload.description.replace(/^(DUOSELL|LINKUP)-/, "") : null;
       const apply = topic === "document/created" && Number(payload.type) === 320 && ref
         ? { invoiceId: ref, outcome: "succeeded" as const, providerRef: String(payload.transactions?.[0]?.id ?? payload.id ?? "") || null } : undefined;
       return { eventId: id, kind: topic, payload, apply };

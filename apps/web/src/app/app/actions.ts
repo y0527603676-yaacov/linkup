@@ -81,7 +81,7 @@ export async function detectStoreAction(form: FormData) {
   redirect(checkUrl(str(form, "org"), str(form, "site")));
 }
 
-/** The store must be a reachable WooCommerce site (same host as typed) before LINKUP sends the owner to it. */
+/** The store must be a reachable WooCommerce site (same host as typed) before Duosell sends the owner to it. */
 async function requireWooSite(org: string, site: string): Promise<string> {
   const { detectStore } = await import("@/lib/store-detect");
   const { detectOpts } = await import("@/lib/detect-env");
@@ -104,7 +104,7 @@ export async function startWooApi(form: FormData) {
   if (error) redirect(back("/app/connect", org, { error: errorCode(error) }));
   const r = data as { state: string; site_url: string; callback_url: string };
   const u = new URL(`${r.site_url.replace(/\/+$/, "")}/wc-auth/v1/authorize`);
-  u.searchParams.set("app_name", "LINKUP");
+  u.searchParams.set("app_name", "Duosell");
   u.searchParams.set("scope", "read_write");
   u.searchParams.set("user_id", r.state);
   u.searchParams.set("return_url", `${await getOrigin()}/app/connect/return?org=${org}&state=${r.state}`);
@@ -118,7 +118,7 @@ export async function syncWooApi(form: FormData) {
   redirect(back("/app/connect", org, error ? { error: errorCode(error) } : { ok: "sync" }));
 }
 
-/* ---------- Connect with one approval (WordPress installs the LINKUP Connector) ---------- */
+/* ---------- Connect with one approval (WordPress installs the Duosell Connector) ---------- */
 export async function startWpConnect(form: FormData) {
   const org = str(form, "org");
   const sb = await getSupabase();
@@ -146,7 +146,7 @@ export async function startWpConnect(form: FormData) {
   redirect(wpAuthorizeUrl(r.site_url, WP_APP_ID, ret, `${ret}&rejected=1`));
 }
 
-/** Fixed id that identifies LINKUP's application passwords in WordPress (shown to the owner as "LINKUP setup …"). */
+/** Fixed id that identifies Duosell's application passwords in WordPress (shown to the owner as "Duosell setup …"). */
 const WP_APP_ID = "6f1c0d5e-3b7a-4c2e-9a41-0b9d2c7e5f11";
 
 export async function disconnectStore(form: FormData) {
@@ -198,7 +198,7 @@ export async function acceptOffer(form: FormData) {
   redirect(`/app?org=${org}&accepted=1`);
 }
 
-/* ---------- Offer & LINKUP LAUNCH ---------- */
+/* ---------- Offer & Duosell LAUNCH ---------- */
 export async function saveOffer(form: FormData) {
   const org = str(form, "org");
   const sb = await getSupabase();
@@ -277,7 +277,7 @@ export async function withdrawPayout(form: FormData) {
   redirect(back("/app/money", org, error ? { error: errorCode(error) } : { ok: "1" }));
 }
 
-/* Store reports a payment it made to a creator (LINKUP moves no money). Idempotent per form render. */
+/* Store reports a payment it made to a creator (Duosell moves no money). Idempotent per form render. */
 export async function reportPayment(form: FormData) {
   const org = str(form, "org");
   const creator = str(form, "creator");
@@ -308,7 +308,7 @@ export async function savePayoutDetails(form: FormData) {
   redirect(back("/app/money", org, error ? { error: errorCode(error) } : { ok: "1" }));
 }
 
-/* ---------- LINKUP fee: payment method (simulated provider in development only) ---------- */
+/* ---------- Duosell fee: payment method (simulated provider in development only) ---------- */
 export async function saveSimulatedMethod(form: FormData) {
   const org = str(form, "org");
   if (process.env.BILLING_SIMULATION !== "true") redirect(back("/app/money", org, { error: "forbidden" }));

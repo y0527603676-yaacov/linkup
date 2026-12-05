@@ -5,12 +5,12 @@ import { getSupabase } from "@/lib/supabase/server";
 import { getUser } from "@/lib/supabase/server";
 
 export function Logo({ href = "/" }: { href?: string }) {
-  // Original LINKUP logo, as two crops of the same artwork (symbol + wordmark) so small spaces can show the symbol alone
-  // and dark mode can show the wordmark in white. Proportions and spacing follow the source file exactly.
+  // Duosell logo: the symbol (two rising arrows, SVG) + the wordmark, kept apart so small spaces can show the symbol alone
+  // and dark mode can show the wordmark in white.
   return (
-    <Link href={href} className="logo" aria-label="LINKUP">
-      <img className="logo-sym" src="/brand/linkup-symbol.webp" alt="" width={242} height={192} decoding="async" />
-      <img className="logo-word" src="/brand/linkup-wordmark.webp" alt="" width={477} height={108} decoding="async" />
+    <Link href={href} className="logo" aria-label="Duosell">
+      <img className="logo-sym" src="/brand/duosell-symbol.svg" alt="" width={100} height={58} decoding="async" />
+      <img className="logo-word" src="/brand/duosell-wordmark.webp" alt="" width={697} height={144} decoding="async" />
     </Link>
   );
 }
@@ -25,8 +25,9 @@ export async function SiteHeader({ path = "/" }: { path?: string }) {
         <nav className="site-nav" aria-label="main">
           <Link className="hide-sm" href="/stores">{t.common.stores}</Link>
           <Link className="hide-sm" href="/creators">{t.common.creators}</Link>
-          <a href={`/lang?to=${locale === "he" ? "en" : "he"}&next=${encodeURIComponent(path)}`} lang={locale === "he" ? "en" : "he"}>{t.common.langSwitch}</a>
-          {user ? <Link className="btn btn-primary btn-sm" href="/app">LINKUP</Link>
+          <a href={`/lang?to=${locale === "he" ? "en" : "he"}&next=${encodeURIComponent(path)}`} lang={locale === "he" ? "en" : "he"}
+             aria-label={t.common.langSwitch}><span className="lang-full">{t.common.langSwitch}</span><span className="lang-short" aria-hidden>{locale === "he" ? "EN" : "עב"}</span></a>
+          {user ? <Link className="btn btn-primary btn-sm" href="/app">Duosell</Link>
                 : <>
                     <Link className="btn btn-ghost btn-sm" href="/login">{t.common.login}</Link>
                     <Link className="btn btn-primary btn-sm" href={`/login?next=${encodeURIComponent("/app/new")}`}>{t.common.start}</Link>

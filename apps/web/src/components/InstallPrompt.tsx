@@ -12,7 +12,7 @@ const remember = () => {
 };
 
 /**
- * One gentle, dismissible suggestion to add LINKUP to the home screen.
+ * One gentle, dismissible suggestion to add Duosell to the home screen.
  * Android/Chrome: the browser's own install dialog. iPhone/iPad Safari: two-step instructions.
  * Never shown inside the installed app, and never again after "Not now" or after installing.
  */
@@ -43,7 +43,7 @@ export function InstallPrompt({ copy }: { copy: Copy }) {
     setMode("none");
   };
   return (
-    <div className="install-tip" role="region" aria-label="LINKUP">
+    <div className="install-tip" role="region" aria-label="Duosell">
       <img src="/icons/icon-192.png" alt="" width={36} height={36} />
       <div className="stack" style={{ gap: 4, flex: 1 }}>
         <span>{copy.text}</span>

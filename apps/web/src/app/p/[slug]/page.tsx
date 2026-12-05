@@ -18,13 +18,13 @@ const pct = (bps: number) => `${(bps / 100).toLocaleString("he-IL", { maximumFra
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = await load(slug);
-  if (!p) return { title: "LINKUP", robots: { index: false } };
+  if (!p) return { title: "Duosell", robots: { index: false } };
   const { locale } = await getT();
   const top = Math.max(...p.offers.map((o) => o.commission_bps));
   const title = locale === "he" ? `תוכנית השותפים של ${p.name}` : `${p.name} partner program`;
   const description = locale === "he"
-    ? `מרוויחים עד ${pct(top)} מכל מכירה שאתם מביאים ל-${p.name}. הצטרפות חינם דרך LINKUP.`
-    : `Earn up to ${pct(top)} on every sale you bring to ${p.name}. Join free on LINKUP.`;
+    ? `מרוויחים עד ${pct(top)} מכל מכירה שאתם מביאים ל-${p.name}. הצטרפות חינם דרך Duosell.`
+    : `Earn up to ${pct(top)} on every sale you bring to ${p.name}. Join free on Duosell.`;
   return { title, description, openGraph: { title, description, ...(p.logo_url ? { images: [{ url: p.logo_url }] } : {}) } };
 }
 
@@ -91,7 +91,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <section className="container" style={{ padding: "24px 16px", maxWidth: 820 }}>
         <h2>{he ? "איך זה עובד" : "How it works"}</h2>
         <ol className="stack">
-          <li>{he ? "נרשמים בחינם ל-LINKUP ומצטרפים לתוכנית." : "Sign up to LINKUP for free and join the program."}</li>
+          <li>{he ? "נרשמים בחינם ל-Duosell ומצטרפים לתוכנית." : "Sign up to Duosell for free and join the program."}</li>
           <li>{he ? "מקבלים קוד הנחה וקישור אישי, ומשתפים אותם עם העוקבים." : "Get a personal discount code and link, and share them with your followers."}</li>
           <li>{he ? "כל רכישה עם הקוד או דרך הקישור נרשמת אוטומטית, ואתם רואים את העמלה במקום אחד." : "Every purchase with your code or through your link is recorded automatically, and you see your commission in one place."}</li>
         </ol>
@@ -105,7 +105,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <a className="btn btn-wa grow" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener">{he ? "שיתוף בוואטסאפ" : "Share on WhatsApp"}</a>
             <CopyButton text={url} label={he ? "העתקת קישור" : "Copy link"} done={he ? "הועתק ✓" : "Copied ✓"} className="btn btn-ghost" />
           </div>
-          <p className="small muted" style={{ margin: 0 }}>{he ? "יש לכם חנות? " : "Have a store? "}<Link href="/stores">{he ? "פותחים תוכנית שותפים משלכם ב-LINKUP" : "Start your own partner program on LINKUP"}</Link></p>
+          <p className="small muted" style={{ margin: 0 }}>{he ? "יש לכם חנות? " : "Have a store? "}<Link href="/stores">{he ? "פותחים תוכנית שותפים משלכם ב-Duosell" : "Start your own partner program on Duosell"}</Link></p>
         </div>
       </section>
     </PublicPage>

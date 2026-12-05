@@ -20,7 +20,7 @@ const key = (sub: PushSubscription, name: "p256dh" | "auth") => {
 };
 
 /**
- * Sale alerts on this phone or computer (Web Push). Opt-in, per device. iPhone/iPad: works after adding LINKUP to the
+ * Sale alerts on this phone or computer (Web Push). Opt-in, per device. iPhone/iPad: works after adding Duosell to the
  * home screen (Apple's rule), so the card explains that first. The service worker only displays notifications.
  */
 export function PushToggle({ copy, compact = false }: { copy: PushCopy; compact?: boolean }) {
@@ -53,7 +53,7 @@ export function PushToggle({ copy, compact = false }: { copy: PushCopy; compact?
       const r = await savePushSubscription({ endpoint: sub.endpoint, p256dh: key(sub, "p256dh"), auth: key(sub, "auth") }, navigator.userAgent);
       if (!r.ok) throw new Error(r.error ?? "save");
       setS("on");
-      reg.showNotification("LINKUP", { body: copy.on, icon: "/icons/icon-192.png", tag: "linkup-push-on", lang: "he", dir: "auto" }).catch(() => {});
+      reg.showNotification("Duosell", { body: copy.on, icon: "/icons/icon-192.png", tag: "duosell-push-on", lang: "he", dir: "auto" }).catch(() => {});
     } catch { setS("failed"); }
   };
   const disable = async () => {

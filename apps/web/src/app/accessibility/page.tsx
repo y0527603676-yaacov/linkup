@@ -17,7 +17,7 @@ export default async function Page() {
         {he ? (
           <>
             <h1>הצהרת נגישות</h1>
-            <p>LINKUP רואה חשיבות בכך שהשירות יהיה נגיש לכל אחד, כולל אנשים עם מוגבלות. האתר נבנה במטרה לעמוד בתקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.1 ברמה AA.</p>
+            <p>Duosell רואה חשיבות בכך שהשירות יהיה נגיש לכל אחד, כולל אנשים עם מוגבלות. האתר נבנה במטרה לעמוד בתקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.1 ברמה AA.</p>
             <h2>מה נעשה באתר</h2>
             <ul>
               <li>ניווט מלא במקלדת, עם סימון מיקוד גלוי וקישור "דילוג לתוכן" בראש כל עמוד.</li>
@@ -40,7 +40,7 @@ export default async function Page() {
         ) : (
           <>
             <h1>Accessibility statement</h1>
-            <p>LINKUP aims to be usable by everyone, including people with disabilities. The site is built to meet Israeli Standard 5568, based on WCAG 2.1 level AA.</p>
+            <p>Duosell aims to be usable by everyone, including people with disabilities. The site is built to meet Israeli Standard 5568, based on WCAG 2.1 level AA.</p>
             <h2>What we did</h2>
             <ul>
               <li>Full keyboard navigation with a visible focus ring and a "Skip to content" link on every page.</li>

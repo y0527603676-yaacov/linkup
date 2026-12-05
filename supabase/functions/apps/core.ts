@@ -1,14 +1,17 @@
-// LINKUP ↔ Shopify / Wix apps. Pure logic (no Deno/Node specifics): rpc, fetch and config are injected, so it is
+// Duosell ↔ Shopify / Wix apps. Pure logic (no Deno/Node specifics): rpc, fetch and config are injected, so it is
 // unit-tested with fakes. Uses only Web Crypto.
 //
 // Flow (no developer, no manual reporting):
-//   1. Owner enters the shop address in LINKUP → start_app_install (state) → platform's approval screen.
+//   1. Owner enters the shop address in Duosell → start_app_install (state) → platform's approval screen.
 //   2. Platform redirects back → callback: verify, exchange the code for a token, store it (complete_app_install),
 //      register order webhooks, make a real API call to the shop; only then mark the store connected (plugin_sync)
 //      and create the partner coupons in the shop.
-//   3. Webhooks: verify the platform signature, map the order to LINKUP's format, ingest_order_event
+//   3. Webhooks: verify the platform signature, map the order to Duosell's format, ingest_order_event
 //      (same engine as WooCommerce: unique order ids, duplicates ignored, cancellations/refunds reverse commissions).
 //   4. Uninstall / shop erasure request → disconnect (history kept).
+
+/** Coupons we created carry our name as a title prefix: "Duosell CODE", or "LINKUP CODE" from before the rename. */
+const isOurTitle = (t: unknown) => /^(Duosell|LINKUP) /.test(String(t ?? ""));
 
 export type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<{ data: any; error: { message: string } | null }>;
 export type Fetch = (url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) =>
@@ -91,12 +94,12 @@ export function retrying(fetchFn: Fetch, sleep: (ms: number) => Promise<void> = 
 }
 
 /* ---------- personal link → ref ----------
- * The /r/CODE redirect adds lku=CODE, lkt=<visit time> and lks=<LINKUP signature of CODE|time>. Storefront scripts keep
+ * The /r/CODE redirect adds lku=CODE, lkt=<visit time> and lks=<Duosell signature of CODE|time>. Storefront scripts keep
  * "CODE|time|sig". The server accepts a link ref only with a valid signature (when LINKUP_REF_SECRET is set), so a
  * browser cannot invent a creator code or a visit time; the engine receives "CODE|time" and applies the agreement's
  * attribution window and all other rules. Three separate times:
  *   - attribution window: per agreement (1–90 days), enforced in the database from the signed visit time;
- *   - storage of the ref in the visitor's browser: up to 90 days (the longest window LINKUP allows), consent permitting;
+ *   - storage of the ref in the visitor's browser: up to 90 days (the longest window Duosell allows), consent permitting;
  *   - claim time: how long after an order a storefront purchase event may still be linked to it (claimHours). */
 const CODE_RE = /^[A-Za-z0-9]{4,16}$/;
 export const REF_RE = /^[A-Za-z0-9]{4,16}\|\d{9,11}$/;
@@ -130,7 +133,7 @@ export const utmAllowed = (cfg: Config, shop: string) => !!cfg.utmShops && (cfg.
 const rawFrom = (code: string, at: number | null, sig: string | null) =>
   CODE_RE.test(code) && at && at > 1e9 ? `${code}|${Math.floor(at)}${sig ? `|${sig}` : ""}` : "";
 const b64url = (b: Uint8Array) => b64(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-/** Signature LINKUP's redirect puts on a visit: base64url of the first 16 bytes of HMAC-SHA256(secret, "CODE|time"). */
+/** Signature Duosell's redirect puts on a visit: base64url of the first 16 bytes of HMAC-SHA256(secret, "CODE|time"). */
 export async function signVisit(secret: string, code: string, at: number) { return b64url((await hmac(secret, `${code}|${at}`)).slice(0, 16)); }
 /** "CODE|time|sig" (or "CODE|time" when signing is not configured) → "CODE|time" for the engine, or "" if not trusted. */
 export async function acceptRef(cfg: Config, raw: string): Promise<string> {
@@ -150,7 +153,7 @@ export function shopifyOrder(o: any, emailHash = ""): NormalizedOrder | null {
   const cur = String(o.currency).toUpperCase(); const fs = o.financial_status ?? "";
   const status = o.cancelled_at || fs === "voided" ? "cancelled" : fs === "refunded" ? "refunded"
     : ["paid", "partially_refunded"].includes(fs) ? (o.fulfillment_status === "fulfilled" ? "completed" : "processing") : "pending";
-  // 1) cart attribute set by the LINKUP theme app embed, 2) the landing page Shopify recorded for the order.
+  // 1) cart attribute set by the Duosell theme app embed, 2) the landing page Shopify recorded for the order.
   const attr = String((o.note_attributes ?? []).find((a: any) => a?.name === "linkup_ref")?.value ?? "");
   const land = refFromUrl(o.landing_site); const landUtm = land ? null : refFromUtm(o.landing_site);
   // Raw (possibly signed) — the webhook verifies it with acceptRef before ingestion.
@@ -261,7 +264,7 @@ export function shopifyInstallUrl(cfg: Config, shop: string, state: string): str
 /** Controlled activation: shops outside the allow-list can't install, and their order events are ignored. */
 export const shopAllowed = (cfg: Config, shop: string) => !cfg.allowedShops || cfg.allowedShops.includes("*") || cfg.allowedShops.includes(shop);
 
-/** Start of the install (from LINKUP's connect page): the one-time state was created by start_app_install for the
+/** Start of the install (from Duosell's connect page): the one-time state was created by start_app_install for the
  *  signed-in store owner; this route only adds the app's Client ID (kept in function secrets) and sends the owner to
  *  Shopify's approval screen. */
 export function shopifyInstall(cfg: Config, params: URLSearchParams): Reply {
@@ -302,7 +305,7 @@ export async function shopifyCallback(rpc: Rpc, fetchRaw: Fetch, cfg: Config, pa
 
 /** What must exist in the shop for orders, cancellations, refunds, uninstall and personal links to work. */
 export const SHOPIFY_REQUIRED = [...SHOPIFY_TOPICS, "PIXEL"] as const;
-/** Reads what really exists in the shop (webhook subscriptions to LINKUP, LINKUP's pixel) and creates what is missing.
+/** Reads what really exists in the shop (webhook subscriptions to Duosell, Duosell's pixel) and creates what is missing.
  *  An existing subscription counts; nothing else in the shop is touched. Returns the components still missing. */
 export async function shopifyEnsureComponents(fetchFn: Fetch, cfg: Config, shop: string, token: string): Promise<string[] | null> {
   const hook = `${cfg.functionsBase}/shopify/webhook`;
@@ -373,8 +376,8 @@ export async function shopifyActivate(rpc: Rpc, fetchFn: Fetch, cfg: Config, con
   return shopifyVerifyAndSync(rpc, fetchFn, cfg, conn, true);
 }
 
-/** Opened from Shopify (the app's App URL with Shopify's signed query): if this shop has no working LINKUP connection,
- *  send the owner to LINKUP's connect page to finish it with one click (a new one-time state is created there for the
+/** Opened from Shopify (the app's App URL with Shopify's signed query): if this shop has no working Duosell connection,
+ *  send the owner to Duosell's connect page to finish it with one click (a new one-time state is created there for the
  *  signed-in owner). Unsigned or foreign requests are ignored. */
 export async function shopifyOpen(rpc: Rpc, cfg: Config, params: URLSearchParams): Promise<Reply> {
   const shop = (params.get("shop") ?? "").toLowerCase();
@@ -390,7 +393,7 @@ export async function shopifyOpen(rpc: Rpc, cfg: Config, params: URLSearchParams
 
 type Coupon = { code: string; discount_pct: number; active: boolean };
 type Mark = (code: string, externalId: string | null, active: boolean) => Promise<void>;
-/** Creates missing partner coupons in the shop and deactivates coupons LINKUP turned off. Never touches other discounts.
+/** Creates missing partner coupons in the shop and deactivates coupons Duosell turned off. Never touches other discounts.
  *  Records which codes really exist in the shop (used for the auto-applied discount link). */
 export async function shopifySyncCoupons(fetchFn: Fetch, cfg: Config, shop: string, token: string, coupons: Coupon[], mark?: Mark) {
   const out = { created: 0, deactivated: 0, kept: 0, failed: 0, skipped: 0 };
@@ -398,12 +401,12 @@ export async function shopifySyncCoupons(fetchFn: Fetch, cfg: Config, shop: stri
     if (!CODE_RE.test(cp.code)) { out.skipped++; continue; }
     const q = await gqlJson(fetchFn, cfg, shop, token, `query($code: String!) { codeDiscountNodeByCode(code: $code) { id codeDiscount { ... on DiscountCodeBasic { status title } } } }`, { code: cp.code });
     if (!q?.data) { out.failed++; continue; }   // unknown state → don't risk a duplicate; next sync retries
-    const node = q.data.codeDiscountNodeByCode; const ours = String(node?.codeDiscount?.title ?? "").startsWith("LINKUP ");
+    const node = q.data.codeDiscountNodeByCode; const ours = isOurTitle(node?.codeDiscount?.title);
     if (!node && cp.active) {
       if (!(cp.discount_pct > 0)) { out.skipped++; await mark?.(cp.code, null, false); continue; }   // no customer discount → nothing to create
       const r = await gqlJson(fetchFn, cfg, shop, token,
         `mutation($d: DiscountCodeBasicInput!) { discountCodeBasicCreate(basicCodeDiscount: $d) { codeDiscountNode { id } userErrors { message } } }`,
-        { d: { title: `LINKUP ${cp.code}`, code: cp.code, startsAt: new Date().toISOString(), customerSelection: { all: true },
+        { d: { title: `Duosell ${cp.code}`, code: cp.code, startsAt: new Date().toISOString(), customerSelection: { all: true },
                customerGets: { value: { percentage: Math.min(100, cp.discount_pct) / 100 }, items: { all: true } } } });
       const res = r?.data?.discountCodeBasicCreate;
       if (!res || (res.userErrors ?? []).length) { out.failed++; continue; }
@@ -449,7 +452,7 @@ export async function shopifySyncProducts(rpc: Rpc, fetchFn: Fetch, cfg: Config,
 }
 
 /** Shopify's own attribution of the order (official customerJourneySummary): last visit first, then first visit.
- *  Used only when the order has no LINKUP coupon and no link data in the webhook. Returns "" while not ready. */
+ *  Used only when the order has no Duosell coupon and no link data in the webhook. Returns "" while not ready. */
 export async function shopifyJourneyRef(fetchFn: Fetch, cfg: Config, shop: string, token: string, orderId: string): Promise<string> {
   return (await shopifyJourney(fetchFn, cfg, shop, token, orderId)).ref;
 }
@@ -475,7 +478,7 @@ export async function shopifyJourney(fetchFn: Fetch, cfg: Config, shop: string, 
   return { ref: "", src: "" };
 }
 
-/** Personal links without any discount: LINKUP's app pixel (Shopify Web Pixels API) is switched on by the app itself
+/** Personal links without any discount: Duosell's app pixel (Shopify Web Pixels API) is switched on by the app itself
  *  (webPixelCreate) — no step for the owner. Shopify loads it only with the visitor's consent (customer_privacy in the
  *  extension). It keeps the signed ref and, on Shopify's checkout_completed event, sends { shop, order id, ref }. */
 export async function shopifyEnsurePixel(fetchFn: Fetch, cfg: Config, shop: string, token: string) {
@@ -514,7 +517,7 @@ export function shopifyGqlOrder(o: any, emailHash = ""): NormalizedOrder | null 
   };
 }
 
-/** Purchase event from LINKUP's Shopify pixel. The browser is trusted only for the signed ref; the order is read from
+/** Purchase event from Duosell's Shopify pixel. The browser is trusted only for the signed ref; the order is read from
  *  Shopify's Admin API with the app token and goes through the same engine (coupon wins, one attribution per order,
  *  attribution window from the signed visit time, commission only once paid). */
 export async function shopifyRef(rpc: Rpc, fetchRaw: Fetch, cfg: Config, raw: string): Promise<Reply> {
@@ -558,7 +561,7 @@ export async function shopifyWebhook(rpc: Rpc, cfg: Config, headers: { get(k: st
   const topic = headers.get("x-shopify-topic") ?? ""; const shop = (headers.get("x-shopify-shop-domain") ?? "").toLowerCase();
   const id = headers.get("x-shopify-webhook-id") ?? headers.get("x-shopify-event-id") ?? "";
   let body: any; try { body = JSON.parse(raw); } catch { return { status: 400, body: { error: "invalid_json" } }; }
-  // Mandatory privacy webhooks. LINKUP stores no customer names or contacts; the only customer-related value is a
+  // Mandatory privacy webhooks. Duosell stores no customer names or contacts; the only customer-related value is a
   // SHA-256 hash of the buyer's e-mail (self-referral check). Redaction removes it; financial records stay.
   const shopDomain = shop || String(body?.shop_domain ?? "").toLowerCase();
   if (topic === "customers/data_request") {
@@ -643,7 +646,7 @@ export async function wixCallback(rpc: Rpc, fetchRaw: Fetch, cfg: Config, params
   if (done.error) return { status: 302, redirect: back(cfg, { error: done.error.message.match(/[a-z_]{6,}/)?.[0] ?? "app_install_failed" }) };
   const { connection_id: conn, org_id: org } = done.data as { connection_id: string; org_id: string };
   if (!site.ok) return { status: 302, redirect: back(cfg, { org, error: "app_not_verified" }) };   // the real API call failed
-  // Personal links on Wix: LINKUP's embedded script (consent-aware, loaded by Wix) is added to the site.
+  // Personal links on Wix: Duosell's embedded script (consent-aware, loaded by Wix) is added to the site.
   await wixApi(fetchFn, token, "/apps/v1/scripts", { properties: { parameters: { endpoint: `${cfg.functionsBase}/wix/ref`, instance: instanceId } } }).catch(() => null);
   const r = await wixVerifyAndSync(rpc, fetchFn, cfg, conn, instanceId, true);
   return { status: 302, redirect: back(cfg, r.ok ? { org, ok: "app_connected" } : { org, error: "app_not_verified" }) };
@@ -670,7 +673,7 @@ export async function wixSyncCoupons(fetchFn: Fetch, token: string, coupons: Cou
     if (!q.ok) { out.failed++; continue; }   // unknown → don't risk a duplicate; next sync retries
     const found = ((await q.json())?.coupons ?? [])[0];
     if (found) {
-      const ours = String(found.specification?.name ?? "").startsWith("LINKUP ");
+      const ours = isOurTitle(found.specification?.name);
       if (!cp.active && ours && found.id && found.specification?.active !== false) {
         const u = await fetchFn(`https://www.wixapis.com/stores/v2/coupons/${found.id}`, { method: "PATCH",
           headers: { "Content-Type": "application/json", Authorization: token }, body: JSON.stringify({ specification: { ...found.specification, active: false } }) });
@@ -681,7 +684,7 @@ export async function wixSyncCoupons(fetchFn: Fetch, token: string, coupons: Cou
     }
     if (!cp.active) { out.kept++; continue; }
     if (!(cp.discount_pct > 0)) { out.skipped++; await mark?.(cp.code, null, false); continue; }
-    const c = await wixApi(fetchFn, token, "/stores/v2/coupons", { specification: { name: `LINKUP ${cp.code}`, code: cp.code,
+    const c = await wixApi(fetchFn, token, "/stores/v2/coupons", { specification: { name: `Duosell ${cp.code}`, code: cp.code,
       startTime: new Date().toISOString(), percentOffRate: Math.min(100, cp.discount_pct), scope: { namespace: "stores" }, active: true } });
     if (!c.ok) { out.failed++; continue; }
     out.created++; await mark?.(cp.code, ((await c.json().catch(() => null)) as any)?.id ?? null, true);
@@ -712,7 +715,7 @@ export async function wixSyncProducts(rpc: Rpc, fetchFn: Fetch, conn: string, to
   return { upserted: n, complete };
 }
 
-/** Personal link on Wix. Wix orders carry no landing page, so LINKUP's embedded script keeps the creator code on the
+/** Personal link on Wix. Wix orders carry no landing page, so Duosell's embedded script keeps the creator code on the
  *  site (only with the visitor's consent, enforced by Wix for the script's consent category) and, on Wix's own
  *  "Purchase" event on the thank-you page, sends { instance, order id, ref }.
  *  The browser is trusted ONLY for the ref: the order itself is read from Wix's API with the app's token and must be

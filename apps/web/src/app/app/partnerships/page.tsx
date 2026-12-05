@@ -19,7 +19,7 @@ export default async function Partnerships({ searchParams }: { searchParams: Pro
       .eq("creator_org_id", org.id).eq("status", "approved").eq("opportunities.kind", "campaign").eq("opportunities.status", "live"),
     sb.rpc("my_partner_stores", { p_creator: org.id }),
   ]);
-  // How each store's sales reach LINKUP (shown so the creator knows what is tracked and what is reported).
+  // How each store's sales reach Duosell (shown so the creator knows what is tracked and what is reported).
   const tracking = new Map(((stores ?? []) as { store_name: string; tracking: string }[]).map((x) => [x.store_name, x.tracking]));
   const u = t.uc;
   const list = ((dash as any)?.partnerships ?? []) as P[];

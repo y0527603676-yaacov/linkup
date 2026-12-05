@@ -12,7 +12,7 @@ export type Payout = { id: string; store_org_id: string; creator_org_id: string;
   reference: string | null; paid_on: string | null; paid_at: string; creator_status: string; withdrawn_at: string | null; dispute_reason: string | null;
   store_response: string | null; withdraw_note: string | null };
 
-/** Store ↔ creator settlement: the same numbers on both sides; LINKUP never holds or moves this money. */
+/** Store ↔ creator settlement: the same numbers on both sides; Duosell never holds or moves this money. */
 export function Settlement({ t, locale, orgId, isStore, isAdmin, balances, payouts, details }: {
   t: Dict; locale: "he" | "en"; orgId: string; isStore: boolean; isAdmin: boolean; balances: PairBal[]; payouts: Payout[]; details: any;
 }) {

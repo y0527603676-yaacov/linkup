@@ -81,13 +81,21 @@ describe("charge a saved card", () => {
 });
 
 describe("no double charge", () => {
-  it("findCharge locates an earlier charge by the request reference", async () => {
+  it("findCharge also finds a charge made under the reference used before the rename", async () => {
     const m = mock({ ...token, "/documents/search": () => ({ json: { items: [
       { id: "other", number: "1", description: "LINKUP-inv-10", amount: 1, vat: 0 },
       { id: "doc-1", number: "50012", description: "LINKUP-inv-1", amount: 118, vat: 18 }] } }) });
     const found = await morningPayments(env, m.f).findCharge!("inv-1");
-    expect(m.calls[1]!.body).toEqual({ type: [320], description: "LINKUP-inv-1", pageSize: 10 });
+    expect(m.calls[1]!.body).toEqual({ type: [320], description: "DUOSELL-inv-1", pageSize: 10 });
+    expect(m.calls[2]!.body).toEqual({ type: [320], description: "LINKUP-inv-1", pageSize: 10 });
     expect(found).toMatchObject({ providerRef: "doc-1", document: { number: "50012", amountMinor: 10_000, vatMinor: 1_800 } });
+  });
+
+  it("findCharge locates an earlier charge by the current request reference without a second search", async () => {
+    const m = mock({ ...token, "/documents/search": () => ({ json: { items: [
+      { id: "doc-2", number: "50013", description: "DUOSELL-inv-1", amount: 118, vat: 18 }] } }) });
+    const found = await morningPayments(env, m.f).findCharge!("inv-1");
+    expect(found).toMatchObject({ providerRef: "doc-2", document: { number: "50013" } });
   });
 
   it("runner: a retry after a lost response records the earlier charge instead of charging again", async () => {

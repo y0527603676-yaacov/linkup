@@ -1,4 +1,4 @@
-// LINKUP ↔ WooCommerce without a plugin: REST API keys from WooCommerce's official auth endpoint.
+// Duosell ↔ WooCommerce without a plugin: REST API keys from WooCommerce's official auth endpoint.
 // Pure logic shared by the Edge Function (Deno) and Node tests: WebCrypto + injected fetch/rpc only.
 // Secrets arrive from Vault through service-role RPCs and are never logged or returned.
 
@@ -27,7 +27,7 @@ async function sha256Hex(s: string) {
 type Meta = { key?: string; value?: unknown }[];
 const meta = (m: Meta | undefined, k: string) => (m ?? []).find((x) => x?.key === k)?.value;
 
-/** LINKUP referral of an order, as "CODE|unix-time" like the plugin: the plugin's cookie (_linkup_ref) or
+/** Duosell referral of an order, as "CODE|unix-time" like the plugin: the plugin's cookie (_linkup_ref) or
  *  WooCommerce Order Attribution (utm_source=linkup, same visit only; time = the visit's start). */
 export function orderRef(o: { meta_data?: Meta; date_created_gmt?: string }): string {
   const plugin = meta(o.meta_data, "_linkup_ref");
@@ -99,7 +99,7 @@ export function wooClient(site: string, key: string, secret: string, f: Fetch) {
     for (const [k, v] of Object.entries(query ?? {})) u.searchParams.set(k, String(v));
     let res: Response;
     try {
-      res = await f(u.toString(), { method, headers: { authorization: auth, "content-type": "application/json", "user-agent": "LINKUP/1.0" },
+      res = await f(u.toString(), { method, headers: { authorization: auth, "content-type": "application/json", "user-agent": "Duosell/1.0" },
         body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(20_000) });
     } catch { throw new WooError("store_unreachable"); }
     if (res.status === 401 || res.status === 403) throw new WooError("access_revoked", res.status);
@@ -116,7 +116,7 @@ export function wooClient(site: string, key: string, secret: string, f: Fetch) {
 
 /* ---------- partner coupons ---------- */
 const MANAGED = "linkup_managed";
-const isManaged = (c: any) => meta(c.meta_data, MANAGED) === "1" || meta(c.meta_data, "_linkup_managed") === "1" || c.description === "LINKUP partner coupon";
+const isManaged = (c: any) => meta(c.meta_data, MANAGED) === "1" || meta(c.meta_data, "_linkup_managed") === "1" || c.description === "Duosell partner coupon" || c.description === "LINKUP partner coupon";  // also coupons from before the rename
 
 export async function ensureCoupon(woo: ReturnType<typeof wooClient>, want: { code: string; discount_pct: number; active: boolean }) {
   if (!/^[A-Z0-9]{4,16}$/.test(want.code)) return "skipped";
@@ -126,7 +126,7 @@ export async function ensureCoupon(woo: ReturnType<typeof wooClient>, want: { co
   const expires = want.active ? null : new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const body = { discount_type: "percent", amount: String(want.discount_pct), date_expires: expires };
   if (!existing) {
-    await woo.post("/coupons", { code: want.code.toLowerCase(), description: "LINKUP partner coupon", ...body, meta_data: [{ key: MANAGED, value: "1" }] });
+    await woo.post("/coupons", { code: want.code.toLowerCase(), description: "Duosell partner coupon", ...body, meta_data: [{ key: MANAGED, value: "1" }] });
     return "created";
   }
   if (!isManaged(existing)) return "foreign";   // never touch a coupon the store made itself
@@ -168,7 +168,7 @@ export async function registerWebhooks(rpc: Rpc, f: Fetch, c: Creds, deliveryBas
   }
   for (const topic of WEBHOOK_TOPICS) {
     if (have.has(topic)) continue;
-    const w = await woo.post("/webhooks", { name: `LINKUP ${topic}`, topic, status: "active",
+    const w = await woo.post("/webhooks", { name: `Duosell ${topic}`, topic, status: "active",
       delivery_url: `${deliveryBase}?c=${c.connection_id}`, secret: c.webhook_secret });
     keep.push(Number(w.id));
   }
