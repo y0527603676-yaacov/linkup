@@ -8,6 +8,6 @@ wp_set_current_user(get_user_by('login', 'storeadmin')->ID);
 if (!$o) { fwrite(STDERR, "no order\n"); exit(1); }
 if ($action === 'complete') $o->update_status('completed');
 elseif ($action === 'cancel') $o->update_status('cancelled');
-elseif ($action === 'show') { echo json_encode(['id' => $o->get_id(), 'status' => $o->get_status(), 'total' => $o->get_total(), 'discount' => $o->get_discount_total(), 'coupons' => $o->get_coupon_codes(), 'ref' => $o->get_meta('_linkup_ref')]), "\n"; exit; }
+elseif ($action === 'show') { echo json_encode(['id' => $o->get_id(), 'status' => $o->get_status(), 'total' => $o->get_total(), 'discount' => $o->get_discount_total(), 'coupons' => $o->get_coupon_codes(), 'ref' => $o->get_meta('_duosell_ref') ?: $o->get_meta('_linkup_ref')]), "\n"; exit; }
 elseif ($action === 'refund') { $r = wc_create_refund(['order_id' => $o->get_id(), 'amount' => $argv[3], 'reason' => 'test refund']); if (is_wp_error($r)) { fwrite(STDERR, $r->get_error_message()); exit(1); } }
 echo json_encode(['id' => $o->get_id(), 'status' => wc_get_order($o->get_id())->get_status()]), "\n";

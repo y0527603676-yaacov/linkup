@@ -21,7 +21,9 @@ const APP_ID = "6f1c0d5e-3b7a-4c2e-9a41-0b9d2c7e5f11";
 const ADMIN = { user: "storeadmin", pass: "Adm1n-Test-Only!" };
 const EDITOR = { user: "editor1", pass: "Ed1tor-Test-Only!" };
 const SCRIPTS = "/var/tmp/wcreal/scripts";
-const ZIP = "/home/claude/linkup/plugins/woocommerce/releases/linkup-connector-0.4.1.zip";
+const ZIP = "/home/claude/linkup/plugins/woocommerce/releases/duosell-for-woocommerce-1.0.0.zip";
+const LEGACY_ZIP = "/home/claude/linkup/plugins/woocommerce/releases/linkup-connector-0.4.1.zip";
+const wpcli = (...a: string[]) => execFileSync("php", ["/tmp/wp-cli.phar", "--allow-root", "--path=/var/tmp/wcreal/site", ...a], { encoding: "utf8" });
 const DAY = 86_400;
 
 let db: Db; let browser: Browser; let endpoint: Server; let returnPage: Server;
@@ -55,10 +57,12 @@ function startEndpoint() {
   return createServer(async (req, res) => {
     let raw = ""; for await (const c of req) raw += c;
     const send = (status: number, body: unknown, action = "?") => { calls.push({ action, status, body }); res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
-    const id = normalizeConnectionId(String(req.headers["x-linkup-connection"] ?? ""));
+    // Same header fallback as the real function: Duosell plugin (x-duosell-*) or the earlier connector (x-linkup-*).
+    const hd = (n: string) => String(req.headers[`x-duosell-${n}`] ?? req.headers[`x-linkup-${n}`] ?? "");
+    const id = normalizeConnectionId(hd("connection"));
     if (!id) return send(401, { error: "unauthorized" });
     const sec = await db.as<{ secret: string }>({ role: "owner" }, `select secret from store_connection_secrets where connection_id = $1`, [id]);
-    if (!sec[0] || !await verifySignature(raw, String(req.headers["x-linkup-signature"] ?? "").toLowerCase(), Number(req.headers["x-linkup-timestamp"]), sec[0].secret, Math.floor(Date.now() / 1000)))
+    if (!sec[0] || !await verifySignature(raw, hd("signature").toLowerCase(), Number(hd("timestamp")), sec[0].secret, Math.floor(Date.now() / 1000)))
       return send(401, { error: "unauthorized" });
     const body = JSON.parse(raw);
     try {
@@ -105,7 +109,7 @@ const newKey = async () => {
 
 /** A shopper buys through the Store API (the same API WooCommerce's block checkout uses), with the browser's cookies. */
 async function shopperBuys(opts: { cookie?: string; coupon?: string; productId?: number }) {
-  const cookie = opts.cookie ? { cookie: `linkup_ref=${encodeURIComponent(opts.cookie)}` } : {};
+  const cookie = opts.cookie ? { cookie: `duosell_ref=${encodeURIComponent(opts.cookie)}` } : {};
   const c = await fetch(`${SITE}/wp-json/wc/store/v1/cart`, { headers: cookie }); await c.arrayBuffer();
   const h = { Nonce: c.headers.get("nonce") ?? "", "Cart-Token": c.headers.get("cart-token") ?? "", ...cookie };
   const products = await (await fetch(`${SITE}/wp-json/wc/store/v1/products`)).json() as { id: number; prices: { price: string } }[];
@@ -151,7 +155,7 @@ describe("one approval → installed, activated, configured, products synced, co
   it("works end to end", async () => {
     const st = (await startConnect()).state;
     const r = await wpSetup(await approve(ADMIN, st), fetch, newKey, "notice");
-    expect(r).toMatchObject({ ok: true, installed: true, activated: true, configured: true, revoked: true, pluginVersion: "0.4.1" });
+    expect(r).toMatchObject({ ok: true, installed: true, activated: true, configured: true, revoked: true, pluginVersion: "1.0.0" });
     await call(u.s!, "wp_connect_finish", { p_state: st, p_outcome: r.code, p_details: JSON.stringify(r) });
     const s = await state();
     expect(s).toMatchObject({ plugin_active: true, key_saved: true, app_passwords: 0 });
@@ -170,7 +174,7 @@ describe("sales", () => {
     const res = await fetch(`${SITE}/?lku=${code}`, { redirect: "manual" }); await res.arrayBuffer();
     const sc = res.headers.get("set-cookie") ?? "";
     expect(Number(/Max-Age=(\d+)/i.exec(sc)?.[1])).toBeGreaterThan(30 * DAY - 120);
-    const [c, ts] = decodeURIComponent(/linkup_ref=([^;]+)/.exec(sc)![1]!).split("|");
+    const [c, ts] = decodeURIComponent(/duosell_ref=([^;]+)/.exec(sc)![1]!).split("|");
     const n = calls.length;
     const o = await shopperBuys({ cookie: `${c}|${Number(ts) - 7 * DAY}` });
     expect(o.status).toBe("processing");
@@ -228,7 +232,7 @@ describe("visitor consent", () => {
   it("store chose 'only after consent' and there is no consent banner → no cookie; coupon still works", async () => {
     await state({ consent_mode: "require" });
     const res = await fetch(`${SITE}/?lku=${code}`, { redirect: "manual" }); await res.arrayBuffer();
-    expect(res.headers.get("set-cookie") ?? "").not.toMatch(/linkup_ref=/);
+    expect(res.headers.get("set-cookie") ?? "").not.toMatch(/duosell_ref=/);
     await state({ consent_mode: "notice" });
   });
 });
@@ -255,7 +259,7 @@ describe("disconnect and removal", () => {
   it("the owner removes the plugin in WordPress → settings deleted, nothing LINKUP created stays active", async () => {
     const c = await approve(ADMIN, (await startConnect()).state);
     const auth = { authorization: `Basic ${btoa(`${c.user}:${c.password}`)}`, "content-type": "application/json" };
-    const base = `${SITE}/wp-json/wp/v2/plugins/linkup-connector/linkup-connector`;
+    const base = `${SITE}/wp-json/wp/v2/plugins/duosell-for-woocommerce/duosell-for-woocommerce`;
     const d1 = await fetch(base, { method: "POST", headers: auth, body: JSON.stringify({ status: "inactive" }) }); await d1.arrayBuffer(); expect(d1.status).toBe(200);
     const d2 = await fetch(base, { method: "DELETE", headers: auth }); await d2.arrayBuffer(); expect(d2.status).toBe(200);
     const me = await (await fetch(`${SITE}/wp-json/wp/v2/users/me/application-passwords/introspect`, { headers: auth })).json() as { uuid: string };
@@ -290,4 +294,34 @@ describe("before WordPress.org listing: one upload + one approval (no key copyin
     expect(await state()).toMatchObject({ plugin_active: true, key_saved: true, app_passwords: 0 });
     await state({ directory: true });
   }, 90_000);
+});
+
+describe("upgrade from the earlier connector (before the rename)", () => {
+  it("a store connected with the earlier connector moves to Duosell without reconnecting: key, coupons and sales carry over", async () => {
+    execFileSync("php", [`${SCRIPTS}/reset.php`]);
+    await state({ directory: false });   // as today: the new plugin is not listed yet
+    wpcli("plugin", "install", LEGACY_ZIP, "--activate");
+    const r1 = await wpSetup(await approve(ADMIN, (await startConnect()).state), fetch, newKey, "notice");
+    expect(r1).toMatchObject({ ok: true, installed: false, configured: true, revoked: true, pluginVersion: "0.4.1" });
+    const legacyCoupon = (await execFileSync("php", ["-r", `$_SERVER['HTTP_HOST']='127.0.0.1:8096';require '/var/tmp/wcreal/site/wp-load.php';echo get_post_meta(wc_get_coupon_id_by_code('${code}'), '_linkup_managed', true);`], { encoding: "utf8" })).trim();
+    expect(legacyCoupon).toBe("1");
+
+    // The owner installs Duosell (from the directory, once listed, or by upload today) next to the earlier connector.
+    wpcli("plugin", "install", ZIP, "--activate");
+    let s = await state({ run_sync: true });
+    expect(s.key_saved).toBe(true);                                                     // settings carried over, no new key
+    expect(s.coupons.find((c: any) => c.code === code.toLowerCase())).toMatchObject({ status: "publish", managed: "1" });   // adopted
+    wpcli("plugin", "deactivate", "linkup-connector");
+    // A purchase now flows through Duosell's signed reporting.
+    const before = calls.filter((c) => c.action === "event").length;
+    const { order_id: id } = await shopperBuys({ coupon: code });
+    await new Promise((res) => setTimeout(res, 1500));
+    expect(calls.filter((c) => c.action === "event").length).toBeGreaterThan(before);
+    expect((await order(id))?.method).toBe("coupon");
+    // Removing Duosell later still pauses the coupons the earlier connector created.
+    wpcli("plugin", "deactivate", "duosell-for-woocommerce"); wpcli("plugin", "uninstall", "duosell-for-woocommerce");
+    s = await state();
+    expect(s.coupons.filter((x: any) => x.code === code.toLowerCase()).every((x: any) => x.status !== "publish")).toBe(true);
+    await state({ directory: true });
+  }, 180_000);
 });

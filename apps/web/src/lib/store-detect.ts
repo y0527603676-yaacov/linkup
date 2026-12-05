@@ -199,7 +199,7 @@ export async function detectStore(input: string, opts: { fetcher?: Fetcher; allo
         if (p.status === 200 && ns.length) {
           restSeen = true;
           r.wooRest = ns.some((n) => n.startsWith("wc/") || n === "wc-store");
-          r.linkupPlugin = ns.includes("linkup/v1");
+          r.linkupPlugin = ns.includes("duosell/v1") || ns.includes("linkup/v1");
           r.platform = r.wooRest ? "woocommerce" : "wordpress";
           break;
         }

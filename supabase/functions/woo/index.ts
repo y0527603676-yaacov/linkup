@@ -1,4 +1,4 @@
-// LINKUP ← WooCommerce plugin endpoint.
+// Duosell ← WooCommerce plugin endpoint (Duosell for WooCommerce, and the earlier "LINKUP Connector").
 // Auth: per-store HMAC signature (no JWT).
 // Body: {"action":"sync"} | {"action":"event","event":{...}} | {"action":"products","products":[...],"full_started_at"?}
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -17,9 +17,11 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const connectionId = normalizeConnectionId(req.headers.get("x-linkup-connection"));
-  const ts = Number(req.headers.get("x-linkup-timestamp"));
-  const sig = (req.headers.get("x-linkup-signature") ?? "").toLowerCase();
+  // Duosell plugin headers; the earlier connector (before the rename) sends x-linkup-*.
+  const h = (name: string) => req.headers.get(`x-duosell-${name}`) ?? req.headers.get(`x-linkup-${name}`);
+  const connectionId = normalizeConnectionId(h("connection"));
+  const ts = Number(h("timestamp"));
+  const sig = (h("signature") ?? "").toLowerCase();
   if (!connectionId) return json({ error: "unauthorized" }, 401);
 
   const raw = await req.text();

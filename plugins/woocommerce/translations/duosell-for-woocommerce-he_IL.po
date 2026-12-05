@@ -1,0 +1,123 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Duosell for WooCommerce 0.4.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-11T00:34:24+00:00\n"
+"PO-Revision-Date: 2026-11-11T00:34:24+00:00\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: he_IL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: duosell-for-woocommerce.php:432
+msgid ""
+"Disconnected. Duosell partner coupons were set to draft; your history in "
+"Duosell is kept."
+msgstr ""
+"החיבור נותק. קופוני השותפים של Duosell הועברו לטיוטה; ההיסטוריה ב-Duosell "
+"נשמרת."
+
+#: duosell-for-woocommerce.php:437
+msgid "Connected! Your store is in sync with Duosell."
+msgstr "מחובר! החנות מסונכרנת עם Duosell."
+
+#: duosell-for-woocommerce.php:438
+msgid ""
+"The key was saved, but the connection failed. Make sure you copied the whole"
+" key."
+msgstr "המפתח נשמר, אבל החיבור נכשל. ודאו שהעתקתם את המפתח המלא."
+
+#: duosell-for-woocommerce.php:440
+msgid "Invalid key. Copy it again from Duosell."
+msgstr "מפתח לא תקין. העתיקו אותו שוב מ-Duosell."
+
+#: duosell-for-woocommerce.php:444
+msgid "Synced."
+msgstr "סונכרן בהצלחה."
+
+#: duosell-for-woocommerce.php:444
+msgid "Sync failed."
+msgstr "הסנכרון נכשל."
+
+#: duosell-for-woocommerce.php:450
+msgid "Connected ✓"
+msgstr "מחובר ✓"
+
+#: duosell-for-woocommerce.php:450
+msgid "Key saved – waiting for the first sync"
+msgstr "המפתח נשמר – ממתין לסנכרון ראשון"
+
+#: duosell-for-woocommerce.php:451
+msgid "Not connected"
+msgstr "לא מחובר"
+
+#: duosell-for-woocommerce.php:456
+msgid "Status:"
+msgstr "מצב:"
+
+#: duosell-for-woocommerce.php:457
+msgid "Last sync:"
+msgstr "סנכרון אחרון:"
+
+#: duosell-for-woocommerce.php:460
+msgid "Connection key"
+msgstr "מפתח חיבור"
+
+#: duosell-for-woocommerce.php:460
+msgid "(copy it from Duosell)"
+msgstr "(מעתיקים מ-Duosell)"
+
+#: duosell-for-woocommerce.php:462
+msgid "•••••• (saved). To replace it, paste a new key"
+msgstr "•••••• (שמור). להחלפה, הדביקו מפתח חדש"
+
+#: duosell-for-woocommerce.php:463
+msgid "Save and connect"
+msgstr "שמירה וחיבור"
+
+#: duosell-for-woocommerce.php:464
+msgid "Sync now"
+msgstr "סנכרון עכשיו"
+
+#: duosell-for-woocommerce.php:465
+msgid "Disconnect this store from Duosell?"
+msgstr "לנתק את החנות מ-Duosell?"
+
+#: duosell-for-woocommerce.php:465
+msgid "Disconnect"
+msgstr "ניתוק"
+
+#: duosell-for-woocommerce.php:467
+msgid ""
+"When a visitor arrives through a Duosell creator link, this plugin sets the "
+"first-party cookie \"duosell_ref\" (creator code and visit time, 30 days) to "
+"credit the sale. Mention it in your cookie notice. If your consent banner "
+"supports the WP Consent API, the cookie is set only after marketing consent."
+msgstr ""
+"כשמבקר מגיע דרך קישור של שותף Duosell, התוסף שומר בדומיין שלכם את העוגייה "
+"\"duosell_ref\" (קוד השותף ומועד הביקור, 30 יום) כדי לשייך את המכירה. ציינו "
+"אותה בהודעת העוגיות של האתר. אם באנר ההסכמה שלכם תומך ב-WP Consent API, "
+"העוגייה נשמרת רק אחרי הסכמה לשיווק."
+
+#. Plugin Name of the plugin
+#: duosell-for-woocommerce.php
+msgid "Duosell for WooCommerce"
+msgstr "Duosell for WooCommerce"
+
+#. Description of the plugin
+#: duosell-for-woocommerce.php
+msgid ""
+"Connects your WooCommerce store to Duosell: personal coupons for creators, "
+"30-day referral tracking and secure sales reporting."
+msgstr ""
+"מחבר את חנות ה-WooCommerce ל-Duosell: קופונים אישיים למשפיענים, מעקב הפניות "
+"של 30 יום ודיווח מכירות מאובטח."
+
+#. Author of the plugin
+#: duosell-for-woocommerce.php
+msgid "Duosell"
+msgstr "Duosell"

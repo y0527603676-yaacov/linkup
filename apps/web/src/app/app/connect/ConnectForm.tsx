@@ -20,7 +20,7 @@ export function ConnectForm({ orgId, l, errors, defaultSite, rotate, legal, loca
         </li>
         <li>
           <h3>{l.install}</h3>
-          <p><a className="btn btn-ghost btn-sm" href="/downloads/linkup-connector.zip" download>{l.download}</a></p>
+          <p><a className="btn btn-ghost btn-sm" href="/downloads/duosell-for-woocommerce.zip" download>{l.download}</a></p>
           <p className="small">{l.installHow} <a href={`${state.site}/wp-admin/plugin-install.php?tab=upload`} target="_blank" rel="noopener">{l.uploadLink}</a></p>
         </li>
         <li>

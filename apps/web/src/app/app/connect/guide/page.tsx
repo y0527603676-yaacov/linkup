@@ -31,7 +31,7 @@ export default async function ConnectGuide({ searchParams }: { searchParams: Pro
           <h2 style={{ margin: 0 }}>{s.t}</h2>
           <p style={{ margin: 0 }}>{s.d}</p>
           {s.img && <img src={s.img} alt={s.alt ?? ""} loading="lazy" style={{ width: "100%", height: "auto", borderRadius: 12, border: "1px solid var(--line)" }} />}
-          {n === 1 && <a className="btn btn-primary" href="/downloads/linkup-connector.zip" download>{g.download}</a>}
+          {n === 1 && <a className="btn btn-primary" href="/downloads/duosell-for-woocommerce.zip" download>{g.download}</a>}
           {n === 2 && (woo
             ? <a className="btn btn-primary" href={`${base}/wp-admin/plugin-install.php?tab=upload`} target="_blank" rel="noopener">{g.openUpload}</a>
             : <p className="small muted" style={{ margin: 0 }}>{g.noLink}</p>)}

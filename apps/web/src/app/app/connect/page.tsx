@@ -213,7 +213,7 @@ export default async function Connect({ searchParams }: { searchParams: Promise<
             {!PLUGIN_LISTED && !pluginReady && (
               <div className="stack small" style={{ gap: 6 }}>
                 <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                  <a className="btn btn-ghost btn-sm" href="/downloads/linkup-connector.zip" download>{w.download}</a>
+                  <a className="btn btn-ghost btn-sm" href="/downloads/duosell-for-woocommerce.zip" download>{w.download}</a>
                   <a className="btn btn-ghost btn-sm" href={`${dsite}/wp-admin/plugin-install.php?tab=upload`} target="_blank" rel="noopener">{w.openUpload}</a>
                 </div>
                 <p className="muted" style={{ margin: 0 }}>{w.uploadHow}</p>

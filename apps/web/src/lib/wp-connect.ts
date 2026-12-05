@@ -2,7 +2,9 @@
  * One-approval setup of a WordPress/WooCommerce store.
  * Input: the temporary WordPress application password the store owner just approved on their own site.
  * Steps: check the approving user may manage plugins and WooCommerce → install (WordPress.org directory) or activate
- * the LINKUP Connector plugin → save the store's LINKUP key through the plugin → delete the temporary password.
+ * the Duosell plugin → save the store's key through the plugin → delete the temporary password.
+ * Stores that installed the earlier connector (published as "LINKUP Connector", REST namespace linkup/v1) keep working:
+ * it is used until the new plugin is installed, and the new plugin takes over its settings.
  * The password is used only inside this call, is never stored or logged, and is revoked even if a step fails.
  */
 export type WpCreds = { site: string; user: string; password: string };
@@ -12,12 +14,13 @@ export type WpResult = {
   pluginVersion?: string;
 };
 
-export const PLUGIN_SLUG = "linkup-connector";
+export const PLUGIN_SLUG = "duosell-for-woocommerce";
 /** Until the plugin is listed on WordPress.org, WordPress cannot install it remotely: the owner uploads the zip once
  *  (WordPress's own upload page), and the one approval then activates and connects it. Flip after the listing is live. */
-export const PLUGIN_LISTED = process.env.LINKUP_PLUGIN_LISTED === "1";
-export const PLUGIN_FILE = "linkup-connector/linkup-connector";
-/** Oldest LINKUP Connector version that has the remote setup routes. */
+export const PLUGIN_LISTED = process.env.DUOSELL_PLUGIN_LISTED === "1" || process.env.LINKUP_PLUGIN_LISTED === "1";
+export const PLUGIN_FILE = "duosell-for-woocommerce/duosell-for-woocommerce";
+/** The earlier connector (before the rename). Oldest version with the remote setup routes: 0.4.0. */
+export const LEGACY_PLUGIN_FILE = "linkup-connector/linkup-connector";
 export const MIN_PLUGIN_VERSION = "0.4.0";
 const older = (a: string, b: string) => {
   const pa = a.split(".").map((x) => parseInt(x, 10) || 0), pb = b.split(".").map((x) => parseInt(x, 10) || 0);
@@ -65,14 +68,23 @@ export async function wpSetup(c: WpCreds, f: typeof fetch, getKey: () => Promise
     const wc = await wp.call("woocommerce", "GET", `/wp/v2/plugins/${WC_FILE}`);
     if (wc.status !== 200 || wc.json?.status !== "active") throw new WpError("woocommerce_inactive", "woocommerce", wc.status);
 
-    // 3. LINKUP Connector: activate if present, otherwise install from the WordPress.org directory.
-    const got = await wp.call("plugin", "GET", `/wp/v2/plugins/${PLUGIN_FILE}`);
-    if (got.status === 200) {
+    // 3. The plugin: the new one if present; else, while the new one cannot be installed remotely, the earlier connector
+    //    if present; else install the new one from the WordPress.org directory.
+    let namespace = "duosell/v1";
+    const ensureActive = async (file: string, got: { status: number; json: any }) => {
       if (got.json?.status !== "active") {
-        const act = await wp.call("plugin", "POST", `/wp/v2/plugins/${PLUGIN_FILE}`, { status: "active" });
+        const act = await wp.call("plugin", "POST", `/wp/v2/plugins/${file}`, { status: "active" });
         if (act.status !== 200 || act.json?.status !== "active") throw new WpError(String(act.json?.code ?? "activation_failed"), "plugin", act.status);
       }
       r.activated = true; r.pluginVersion = got.json?.version;
+    };
+    const got = await wp.call("plugin", "GET", `/wp/v2/plugins/${PLUGIN_FILE}`);
+    const legacy = got.status === 200 ? null : await wp.call("plugin", "GET", `/wp/v2/plugins/${LEGACY_PLUGIN_FILE}`);
+    if (got.status === 200) {
+      await ensureActive(PLUGIN_FILE, got);
+    } else if (legacy && legacy.status === 200 && !PLUGIN_LISTED) {
+      await ensureActive(LEGACY_PLUGIN_FILE, legacy);
+      namespace = "linkup/v1";
       if (r.pluginVersion && older(String(r.pluginVersion), MIN_PLUGIN_VERSION)) throw new WpError("plugin_outdated", "plugin");
     } else {
       if (!caps.install_plugins) throw new WpError("cannot_install_plugins", "plugin");
@@ -84,11 +96,15 @@ export async function wpSetup(c: WpCreds, f: typeof fetch, getKey: () => Promise
         throw new WpError(code === "plugins_api_failed" || ins.status === 404 ? "not_in_directory" : code === "rest_cannot_install_plugin" ? "installs_blocked" : code || "install_failed", "plugin", ins.status);
       }
       if (!r.activated) throw new WpError("activation_failed", "plugin");
+      // The new plugin took over the earlier connector's settings on activation; switch the earlier one off.
+      if (legacy?.status === 200 && legacy.json?.status === "active") {
+        await wp.call("plugin", "POST", `/wp/v2/plugins/${LEGACY_PLUGIN_FILE}`, { status: "inactive" }).catch(() => null);
+      }
     }
 
-    // 4. Save the store's LINKUP key through the plugin (store managers only; the key is never echoed back).
+    // 4. Save the store's key through the plugin (store managers only; the key is never echoed back).
     const key = await getKey();
-    const cfg = await wp.call("configure", "POST", "/linkup/v1/connect", { key, consent_mode: consentMode });
+    const cfg = await wp.call("configure", "POST", `/${namespace}/connect`, { key, consent_mode: consentMode });
     if (cfg.status === 404 && cfg.json?.code === "rest_no_route") throw new WpError("plugin_outdated", "configure", 404);
     if (cfg.status !== 200 || !cfg.json?.connected) throw new WpError(String(cfg.json?.code ?? "configure_failed"), "configure", cfg.status);
     r.configured = true;
@@ -114,7 +130,7 @@ export async function wpSetup(c: WpCreds, f: typeof fetch, getKey: () => Promise
 export function wpAuthorizeUrl(site: string, appId: string, successUrl: string, rejectUrl: string, now = new Date()) {
   const u = new URL(`${site.replace(/\/+$/, "")}/wp-admin/authorize-application.php`);
   // WordPress requires a unique name per application password; a dated name also tells the owner what it was for.
-  u.searchParams.set("app_name", `LINKUP setup ${now.toISOString().slice(0, 19).replace("T", " ")}`);
+  u.searchParams.set("app_name", `Duosell setup ${now.toISOString().slice(0, 19).replace("T", " ")}`);
   u.searchParams.set("app_id", appId);
   u.searchParams.set("success_url", successUrl);
   u.searchParams.set("reject_url", rejectUrl);
