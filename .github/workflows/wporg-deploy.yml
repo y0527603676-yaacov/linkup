@@ -1,0 +1,79 @@
+# העלאת התוסף Duosell for WooCommerce למאגר ה-SVN של WordPress.org — מופעל ידנית בלבד
+# (Actions → "WordPress.org deploy" → Run workflow). בהרצת בדיקה (dry_run) לא נשלח דבר.
+# דרוש: סוד מאגר WPORG_SVN_PASSWORD (סיסמת ה-SVN מ-profiles.wordpress.org). שם המשתמש: duosell.
+name: WordPress.org deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "בדיקה בלבד, בלי לשלוח"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SLUG: duosell-for-woocommerce
+      SVN_URL: https://plugins.svn.wordpress.org/duosell-for-woocommerce
+      SVN_USER: duosell
+      SRC: plugins/woocommerce/duosell-for-woocommerce
+      ASSETS: plugins/woocommerce/wporg-assets
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: full-build
+          persist-credentials: false
+
+      - name: Install Subversion and rsync
+        run: command -v svn && command -v rsync || (sudo apt-get update -q && sudo apt-get install -yq subversion rsync)
+
+      - name: Check version and secret
+        id: ver
+        env:
+          HAS_PW: ${{ secrets.WPORG_SVN_PASSWORD != '' }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          V=$(grep -m1 -E '^\s*\*\s*Version:' "$SRC/$SLUG.php" | sed -E 's/.*Version:\s*//' | tr -d '[:space:]')
+          T=$(grep -m1 -E '^Stable tag:' "$SRC/readme.txt" | sed -E 's/Stable tag:\s*//' | tr -d '[:space:]')
+          echo "version=$V stable=$T"
+          if [ -z "$V" ] || [ "$V" != "$T" ]; then echo "::error::Version ($V) and Stable tag ($T) differ"; exit 1; fi
+          if [ "$DRY" != "true" ] && [ "$HAS_PW" != "true" ]; then echo "::error::Missing repository secret WPORG_SVN_PASSWORD"; exit 1; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare SVN working copy
+        env:
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          svn checkout --depth immediates "$SVN_URL" svn
+          svn update --set-depth infinity svn/trunk svn/assets
+          rsync -a --delete --exclude=.svn "$SRC/" svn/trunk/
+          rsync -a --delete --exclude=.svn "$ASSETS/" svn/assets/
+          cd svn
+          svn add --force --depth infinity -q trunk assets
+          svn status | awk '/^!/ {print $2}' | xargs -r svn rm -q
+          for f in assets/*.png; do svn propset -q svn:mime-type image/png "$f"; done
+          if svn ls "$SVN_URL/tags/$V" >/dev/null 2>&1; then
+            echo "::notice::Tag $V already exists - only trunk and assets are updated"
+          else
+            svn cp -q trunk "tags/$V"
+          fi
+          svn status
+
+      - name: Commit
+        if: ${{ !inputs.dry_run }}
+        env:
+          V: ${{ steps.ver.outputs.version }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        run: |
+          cd svn
+          svn commit -m "Duosell for WooCommerce $V" --username "$SVN_USER" --password "$SVN_PASSWORD" --non-interactive --no-auth-cache

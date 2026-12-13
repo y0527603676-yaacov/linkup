@@ -81,7 +81,6 @@ No. The service was previously called LINKUP. When this plugin is activated it c
 
 1. The Duosell page in WooCommerce: connection status, last sync and the cookie notice.
 2. WordPress's own approval page. Duosell receives a temporary application password, never your password.
-3. The approval screen in Duosell: what will be installed, the temporary access and the visitor cookie, each with details.
 
 == Changelog ==
 

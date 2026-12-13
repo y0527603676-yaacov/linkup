@@ -9,7 +9,7 @@
 | תיאור לספרייה (readme.txt: תיאור, שירות חיצוני, פרטיות, התקנה, שאלות, צילומי מסך, גרסאות) | בתוך ה-zip |
 | אייקונים 128 ו-256 | `plugins/woocommerce/wporg-assets/icon-*.png` |
 | באנרים 772×250 ו-1544×500 | `plugins/woocommerce/wporg-assets/banner-*.png` |
-| 3 צילומי מסך (מסך LINKUP ב-WooCommerce, דף האישור של WordPress, מסך האישור ב-LINKUP) | `plugins/woocommerce/wporg-assets/screenshot-*.png` |
+| 2 צילומי מסך (מסך Duosell ב-WooCommerce, דף האישור של WordPress) | `plugins/woocommerce/wporg-assets/screenshot-*.png` |
 | קובץ תרגום בסיסי (POT) ותרגום עברי מלא | `plugins/woocommerce/translations/` |
 
 **גרסה אחידה בכל המקומות:** 0.4.1. מופיעה בכותרת התוסף, בקבוע בקוד וב-Stable tag.
