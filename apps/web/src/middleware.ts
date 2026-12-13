@@ -2,7 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, AUTH_COOKIE } from "@/lib/supabase/env";
 
+// הכתובת הראשית של האתר. הכתובת הישנה ב-Vercel מפנה אליה (רק דפים, לא קריאות API ו-webhooks).
+const PRIMARY_HOST = "duosell.app";
+const LEGACY_HOSTS = new Set(["linkup-tawny.vercel.app"]);
+
 export async function middleware(request: NextRequest) {
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "").toLowerCase();
+  if (LEGACY_HOSTS.has(host) && (request.method === "GET" || request.method === "HEAD") && !request.nextUrl.pathname.startsWith("/api")) {
+    const to = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${PRIMARY_HOST}`);
+    return NextResponse.redirect(to, 308);
+  }
   // Pass the path and an explicit ?lang= to server components (canonical/hreflang URLs, language per URL).
   const reqHeaders = new Headers(request.headers);
   reqHeaders.set("x-lk-path", request.nextUrl.pathname);

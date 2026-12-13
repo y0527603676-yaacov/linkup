@@ -27,7 +27,7 @@ const cfg: Config = {
   shopifyApiVersion: Deno.env.get("SHOPIFY_API_VERSION") ?? undefined,
   wixAppId: Deno.env.get("WIX_APP_ID"), wixSecret: Deno.env.get("WIX_APP_SECRET"), wixPublicKey: Deno.env.get("WIX_PUBLIC_KEY"),
   functionsBase: `${Deno.env.get("SUPABASE_URL")}/functions/v1/apps`,
-  appBase: Deno.env.get("LINKUP_APP_URL") ?? "https://linkup-tawny.vercel.app",
+  appBase: Deno.env.get("LINKUP_APP_URL") ?? "https://duosell.app",
   cronSecret: Deno.env.get("LINKUP_CRON_SECRET") ?? undefined,
   refSecret: Deno.env.get("LINKUP_REF_SECRET") ?? undefined,
   claimHours: Number(Deno.env.get("LINKUP_LINK_CLAIM_HOURS") ?? "72") || 72,

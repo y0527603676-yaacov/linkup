@@ -32,7 +32,7 @@ export type Fetcher = (url: string) => Promise<Page>;
 const MAX_BODY = 600_000;
 const TIMEOUT_MS = 7_000;
 const MAX_REDIRECTS = 4;
-const UA = "Duosell-StoreCheck/1.0 (+https://linkup-tawny.vercel.app)";
+const UA = "Duosell-StoreCheck/1.0 (+https://duosell.app)";
 
 /* ---------- address safety ---------- */
 export function isPublicAddress(ip: string): boolean {

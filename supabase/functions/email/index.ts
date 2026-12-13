@@ -6,7 +6,7 @@ import { buildEmail, renderHtml, renderText, type Pending } from "./core.ts";
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const SITE = (Deno.env.get("SITE_URL") ?? "https://linkup-tawny.vercel.app").replace(/\/$/, "");
+const SITE = (Deno.env.get("SITE_URL") ?? "https://duosell.app").replace(/\/$/, "");
 const FROM = Deno.env.get("EMAIL_FROM") ?? "Duosell <updates@linkup.clearwise.me>";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
