@@ -1,0 +1,26 @@
+# בדיקה שהתוסף זמין בספריית WordPress.org ושהקובץ שמורידים משם זהה לקוד שבמאגר — מופעל ידנית
+name: WordPress.org check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: full-build
+          persist-credentials: false
+      - name: Directory entry and download
+        run: |
+          SLUG=duosell-for-woocommerce
+          curl -sf "https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=$SLUG" -o info.json
+          jq -r '"name: \(.name)\nversion: \(.version)\ndownload: \(.download_link)\nbanners: \(.banners | tostring)\nicons: \(.icons | tostring)"' info.json
+          curl -sfL "$(jq -r .download_link info.json)" -o wporg.zip
+          mkdir got && unzip -q wporg.zip -d got
+          diff -r got/$SLUG plugins/woocommerce/$SLUG && echo "download matches the repository"
