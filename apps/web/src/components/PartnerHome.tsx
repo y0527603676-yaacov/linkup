@@ -127,7 +127,7 @@ export async function PartnerHome({ d, origin, locale }: { d: PartnerDashboard; 
             <h3 style={{ margin: "8px 0 0" }}>{p.benefitsTitle}</h3>
             <ul className="small" style={{ margin: 0, paddingInlineStart: 18 }}>{p.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
           </div>
-          <PartnerCalculator tiers={d.terms.tiers} copy={p} locale={locale} />
+          <PartnerCalculator tiers={d.terms.tiers} locale={locale} copy={{ calcTitle: p.calcTitle, calcStores: p.calcStores, calcSales: p.calcSales, calcFee: p.calcFee, calcResult: p.calcResult, calcNote: p.calcNote, calcFounders: p.calcFounders, calcStandard: p.calcStandard }} />
         </div>
         <p className="small muted">{p.terms(d.terms.full_months, d.terms.tail_months, pct(d.terms.tail_bps, locale))} {isTech ? p.serviceRule : ""}</p>
       </section>
