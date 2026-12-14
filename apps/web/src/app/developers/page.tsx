@@ -26,9 +26,9 @@ export default async function Developers() {
         <p>{T.req}</p>
         <Code>{`POST ${endpoint}
 Content-Type: application/json
-X-LinkUp-Connection: <connection_id>
-X-LinkUp-Timestamp:  <unix seconds>
-X-LinkUp-Signature:  hex( HMAC-SHA256( secret, "<timestamp>.<raw body>" ) )`}</Code>
+X-Duosell-Connection: <connection_id>
+X-Duosell-Timestamp:  <unix seconds>
+X-Duosell-Signature:  hex( HMAC-SHA256( secret, "<timestamp>.<raw body>" ) )`}</Code>
         <p className="small muted">{T.skew}</p>
 
         <h2>{T.s3}</h2>
@@ -74,23 +74,23 @@ X-LinkUp-Signature:  hex( HMAC-SHA256( secret, "<timestamp>.<raw body>" ) )`}</C
         <h2>{T.s8}</h2>
         <Code>{`// Node.js 18+
 import crypto from "node:crypto";
-const [, id, secret] = process.env.LINKUP_KEY.match(/^lk_([0-9a-f]{32})_(.+)$/);
-async function linkup(body) {
+const [, id, secret] = process.env.DUOSELL_KEY.match(/^lk_([0-9a-f]{32})_(.+)$/);
+async function duosell(body) {
   const raw = JSON.stringify(body), ts = Math.floor(Date.now() / 1000);
   const sig = crypto.createHmac("sha256", secret).update(\`\${ts}.\${raw}\`).digest("hex");
   const r = await fetch("${endpoint}", { method: "POST", body: raw, headers: {
-    "Content-Type": "application/json", "X-LinkUp-Connection": id, "X-LinkUp-Timestamp": String(ts), "X-LinkUp-Signature": sig } });
+    "Content-Type": "application/json", "X-Duosell-Connection": id, "X-Duosell-Timestamp": String(ts), "X-Duosell-Signature": sig } });
   return r.json();
 }
-await linkup({ action: "sync", plugin_version: "my-site 1.0" });   // ${T.check}`}</Code>
+await duosell({ action: "sync", plugin_version: "my-site 1.0" });   // ${T.check}`}</Code>
         <Code>{`<?php // PHP 7.4+
-preg_match('/^lk_([0-9a-f]{32})_(.+)$/', getenv('LINKUP_KEY'), $m);
+preg_match('/^lk_([0-9a-f]{32})_(.+)$/', getenv('DUOSELL_KEY'), $m);
 $raw = json_encode(['action' => 'sync', 'plugin_version' => 'my-site 1.0']);
 $ts  = time();
 $sig = hash_hmac('sha256', $ts . '.' . $raw, $m[2]);
 $ch  = curl_init('${endpoint}');
 curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $raw, CURLOPT_RETURNTRANSFER => true,
-  CURLOPT_HTTPHEADER => ['Content-Type: application/json', "X-LinkUp-Connection: {$m[1]}", "X-LinkUp-Timestamp: $ts", "X-LinkUp-Signature: $sig"]]);
+  CURLOPT_HTTPHEADER => ['Content-Type: application/json', "X-Duosell-Connection: {$m[1]}", "X-Duosell-Timestamp: $ts", "X-Duosell-Signature: $sig"]]);
 echo curl_exec($ch);`}</Code>
 
         <h2>{T.s9}</h2>
