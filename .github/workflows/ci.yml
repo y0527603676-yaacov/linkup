@@ -41,4 +41,4 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
       - name: PHP syntax check
-        run: find plugins -name "*.php" -print0 | xargs -0 -n1 php -l
+        run: find plugins -name "*.php" ! -name "tests-harness.php" -print0 | xargs -0 -n1 php -l   # מבחן הפיתוח רץ ב-PHP 8 בלבד ולא נשלח למשתמשים
