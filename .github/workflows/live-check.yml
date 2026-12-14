@@ -1,0 +1,33 @@
+# בדיקה חיה של האתר הציבורי ב-duosell.app — מופעל ידנית. קורא בלבד, לא משנה נתונים.
+name: Live site check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        working-directory: scripts/live-check
+        run: npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: Check
+        working-directory: scripts/live-check
+        run: node check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-check
+          path: |
+            scripts/live-check/report.txt
+            scripts/live-check/shots/
