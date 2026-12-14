@@ -259,7 +259,21 @@ begin
       if not public.partner_close_month(r.referrer_org_id, v_month) then return null; end if;
       select rate_bps into v_rate from public.partner_month_snapshots
        where partner_org_id = r.referrer_org_id and month = v_month and store_org_id = r.referred_org_id;
-      return coalesce(v_rate, coalesce(public.tier_bps(t.tiers, 1), 0));
+      if v_rate is null then
+        -- מכירה שאושרה אחרי סגירת החודש (למשל חנות שהחלה למכור בסוף החודש): החנות לא מפסידה.
+        -- היא מצורפת לצילום החודש במקום הבא ברשימה, באחוז השולי של המקום הזה, ונרשמת לביקורת.
+        perform pg_advisory_xact_lock(hashtext('partner_close:' || r.referrer_org_id::text || ':' || v_month::text));
+        select rate_bps into v_rate from public.partner_month_snapshots
+         where partner_org_id = r.referrer_org_id and month = v_month and store_org_id = r.referred_org_id;
+        if v_rate is null then
+          select coalesce(max(rank), 0) + 1 into i from public.partner_month_snapshots
+           where partner_org_id = r.referrer_org_id and month = v_month;
+          v_rate := coalesce(public.tier_bps(t.tiers, i), 0);
+          insert into public.partner_month_snapshots(partner_org_id, month, store_org_id, rank, rate_bps)
+          values (r.referrer_org_id, v_month, r.referred_org_id, i, v_rate);
+        end if;
+      end if;
+      return v_rate;
     elsif i <= t.full_months + t.tail_months then
       return t.tail_bps;
     end if;
@@ -595,3 +609,26 @@ grant execute on function public.partner_apply(text, text, text[], text), public
   public.store_revoke_partner(uuid, uuid), public.partner_dispute_open(uuid, uuid, text), public.admin_partner_set_status(uuid, text, text, boolean, text),
   public.admin_partner_terms_set(text, uuid, jsonb, int, int, int, int, int, int), public.admin_partner_dispute_resolve(uuid, boolean, text),
   public.admin_partners_overview() to authenticated;
+
+-- ניהול: מחלוקות שיוך פתוחות ותנאים בתוקף, לתצוגה במסך הניהול.
+create function public.admin_partner_disputes() returns json
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_platform_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
+  return coalesce((select json_agg(json_build_object('id', d.id, 'store', s.name, 'claimant', c.name, 'opened_by', ob.name,
+            'current_referrer', (select o.name from public.referrals r join public.organizations o on o.id = r.referrer_org_id where r.referred_org_id = d.store_org_id),
+            'reason', d.reason, 'opened_at', d.opened_at, 'due_at', d.due_at) order by d.due_at)
+     from public.partner_disputes d join public.organizations s on s.id = d.store_org_id join public.organizations ob on ob.id = d.opened_by_org
+     left join public.organizations c on c.id = d.claimed_partner_org where d.status = 'open'), '[]');
+end $$;
+
+create function public.admin_partner_terms() returns json
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_platform_admin() then raise exception 'forbidden' using errcode = '42501'; end if;
+  return coalesce((select json_agg(json_build_object('id', t.id, 'track', t.track, 'partner', o.name, 'tiers', t.tiers, 'full_months', t.full_months,
+            'tail_months', t.tail_months, 'tail_bps', t.tail_bps, 'active_days', t.active_days, 'link_days', t.link_days,
+            'connect_days', t.connect_days, 'effective_from', t.effective_from) order by t.partner_org_id nulls first, t.track, t.effective_from desc)
+     from public.partner_terms t left join public.organizations o on o.id = t.partner_org_id), '[]');
+end $$;
+grant execute on function public.admin_partner_disputes(), public.admin_partner_terms() to authenticated;

@@ -7,6 +7,7 @@ import { Moment } from "@/components/Moment";
 import { Suspense } from "react";
 import { AchievementCard } from "@/components/AchievementCard";
 import { getOrigin } from "@/lib/supabase/server";
+import { PartnerHome, type PartnerDashboard } from "@/components/PartnerHome";
 
 type Sale = { external_order_id?: string; order_created_at: string; status?: string; partner?: string; store_name?: string; method: string;
   self_referral_suspected?: boolean; base_minor?: number; commission_minor: number };
@@ -36,6 +37,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const ctx = await loadApp(sp);
   const { sb, org, status, t, locale } = ctx;
   const q = `?org=${org.id}`;
+  if (org.type === "partner") {
+    const { data: pd } = await sb.rpc("partner_dashboard", { p_org: org.id });
+    return (
+      <AppShell ctx={ctx} active="home" path="/app">
+        {pd ? <PartnerHome d={pd as PartnerDashboard} origin={await getOrigin()} locale={locale} /> : null}
+      </AppShell>
+    );
+  }
   const { data } = await sb.rpc("org_dashboard", { p_org: org.id });
   const d = (data ?? {}) as Record<string, any>;
   const next = nextFor(status, t, q);

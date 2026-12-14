@@ -14,7 +14,7 @@ export const en: Dict = {
     save: "Save", saved: "Saved", cancel: "Cancel", back: "Back", continue: "Continue", copy: "Copy", copied: "Copied ✓",
     shareWhatsapp: "Send on WhatsApp", loading: "One moment…", optional: "optional", yes: "Yes", no: "No", close: "Close",
     langSwitch: "עברית", or: "or", free: "Free", learnMore: "How it works", seeAll: "All",
-    orgType: { store: "Store", creator: "Creator", agency: "Agency" },
+    orgType: { store: "Store", creator: "Creator", agency: "Agency", partner: "Partner" } as Record<string, string>,
     terms: "Terms", privacy: "Privacy", contact: "Contact", rights: "Duosell. All rights reserved.",
     perSale: "per sale", days: "days",
   },
@@ -534,7 +534,7 @@ export const en: Dict = {
     privateNote: "Cash rewards to a private individual (not a business) await a decision on the documentation route.",
   },
   admin: {
-    tabs: { overview: "Overview & growth", orgs: "Stores & creators", finance: "Money & settlement", settings: "Settings & documents" },
+    tabs: { overview: "Overview & growth", orgs: "Stores & creators", partners: "Partners", finance: "Money & settlement", settings: "Settings & documents" },
     wpPilot: { title: "Pilot store – connect with one approval", note: "A single real store that may use connect-with-one-approval while it stays closed for everyone else. Does not change sign-up, billing, rates or agreements. A new choice replaces the previous one.", none: "None (closed)", current: "Current pilot store", closed: "Closed: no pilot store." },
     settingLabels: { founding_partners_open: "FOUNDING PARTNERS program open", woo_api_connect_open: "Quick connect without a plugin open to all stores" } as Record<string, string>,
     ov: {

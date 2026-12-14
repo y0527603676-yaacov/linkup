@@ -21,10 +21,11 @@ export function AppShell({ ctx, active, children, path }: { ctx: Ctx; active: Na
   const q = `?org=${org.id}`;
   const href = (k: NavKey) => (k === "home" ? `/app${q}` : `/app/${k}${q}`);
   const isStore = org.type === "store";
-  const side: NavKey[] = isStore
+  const isPartner = org.type === "partner";
+  const side: NavKey[] = isPartner ? ["home", "rewards", "team", "settings"] : isStore
     ? ["home", "partners", "offer", "products", "money", "rewards", "team", "settings"]
     : ["home", "catalog", "partnerships", "money", "rewards", "team", "settings"];
-  const bottom: NavKey[] = isStore ? ["home", "partners", "offer", "money", "rewards"] : ["home", "catalog", "partnerships", "money", "rewards"];
+  const bottom: NavKey[] = isPartner ? ["home", "rewards", "settings"] : isStore ? ["home", "partners", "offer", "money", "rewards"] : ["home", "catalog", "partnerships", "money", "rewards"];
   const badge = (k: NavKey) =>
     k === "partners" && status.pending_applications ? status.pending_applications
     : k === "money" && (status.open_invoices || status.payouts_to_confirm) ? status.open_invoices + status.payouts_to_confirm

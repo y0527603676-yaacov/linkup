@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { getSupabase } from "./supabase/server";
 import { getT } from "@/i18n";
 
-export type Org = { id: string; type: "store" | "creator" | "agency"; name: string; role: string; isTest?: boolean };
+export type Org = { id: string; type: "store" | "creator" | "agency" | "partner"; name: string; role: string; isTest?: boolean };
 
 type MemberRow = { user_id: string; role: string; organizations: unknown };
 const toOrgs = (rows: MemberRow[] | null, userId: string): Org[] =>

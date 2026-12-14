@@ -5,6 +5,7 @@ import { AppShell, PageHead, Alert, Stat } from "@/components/AppShell";
 import { loadApp } from "@/lib/orgs";
 import { errorText, money, shortDate } from "@/lib/format";
 import { Overview } from "./Overview";
+import { AdminPartners } from "./Partners";
 import { adminAction, adminCloseConnectHelp } from "../actions";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -17,7 +18,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
     sb.rpc("legal_admin_documents"), sb.rpc("admin_contact_messages")]);
   const [{ data: fn }, { data: fd }, { data: exq }, { data: vb }] = await Promise.all([sb.rpc("admin_fee_notices"), sb.rpc("finance_dashboard"), sb.rpc("billing_exceptions"), sb.rpc("admin_vat_basis_pending")]);
   const vatPending = (vb ?? []) as any[];
-  const tab = ["overview", "orgs", "finance", "settings"].includes(sp.tab ?? "") ? sp.tab! : "overview";
+  const tab = ["overview", "orgs", "partners", "finance", "settings"].includes(sp.tab ?? "") ? sp.tab! : "overview";
   const { data: pov } = tab === "overview" || tab === "orgs" ? await sb.rpc("admin_pilot_overview", { p_include_test: sp.test === "1" }) : { data: null };
   const { data: ts } = await sb.rpc("admin_test_signups");
   const { data: srcData } = tab === "overview" ? await sb.rpc("admin_signup_sources", { p_days: 30 }) : { data: null };
@@ -58,7 +59,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       <Alert text={errorText(sp.error, t)} />
       {sp.ok && <Alert kind="ok" text={t.common.saved} />}
       <nav className="tabs" aria-label={a.title} style={{ marginBottom: 16 }}>
-        {(["overview", "orgs", "finance", "settings"] as const).map((k) => (
+        {(["overview", "orgs", "partners", "finance", "settings"] as const).map((k) => (
           <Link key={k} className={`tab${tab === k ? " on" : ""}`} href={`/app/admin?org=${org.id}&tab=${k}`} aria-current={tab === k ? "page" : undefined}>{a.tabs[k]}</Link>))}
       </nav>
       {tab === "overview" && oa !== null && (
@@ -278,6 +279,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
       )}
 
       </>}
+
+      {tab === "partners" && <AdminPartners sb={sb} orgId={org.id} locale={locale} settings={settings} />}
 
       {tab === "orgs" && <>
       <section className="section"><H>{a.orgs}</H>

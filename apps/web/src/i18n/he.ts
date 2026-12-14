@@ -13,7 +13,7 @@ export const he = {
     save: "שמירה", saved: "נשמר", cancel: "ביטול", back: "חזרה", continue: "המשך", copy: "העתקה", copied: "הועתק ✓",
     shareWhatsapp: "שליחה בוואטסאפ", loading: "רגע…", optional: "לא חובה", yes: "כן", no: "לא", close: "סגירה",
     langSwitch: "English", or: "או", free: "חינם", learnMore: "איך זה עובד", seeAll: "הכל",
-    orgType: { store: "חנות", creator: "משפיען/ית", agency: "סוכנות" } as Record<string, string>,
+    orgType: { store: "חנות", creator: "משפיען/ית", agency: "סוכנות", partner: "שותף" } as Record<string, string>,
     terms: "תנאי שימוש", privacy: "פרטיות", contact: "יצירת קשר", rights: "Duosell. כל הזכויות שמורות.",
     perSale: "מכל מכירה", days: "ימים",
   },
@@ -533,7 +533,7 @@ export const he = {
     privateNote: "תגמולים כספיים לאדם פרטי שאינו עוסק ממתינים להחלטה על מסלול התיעוד.",
   },
   admin: {
-    tabs: { overview: "סקירה וצמיחה", orgs: "חנויות ומשפיענים", finance: "כספים והתחשבנות", settings: "הגדרות ומסמכים" },
+    tabs: { overview: "סקירה וצמיחה", orgs: "חנויות ומשפיענים", partners: "שותפים", finance: "כספים והתחשבנות", settings: "הגדרות ומסמכים" },
     wpPilot: { title: "חנות פיילוט – חיבור באישור אחד", note: "חנות אמיתית אחת בלבד שתוכל להשתמש בחיבור באישור אחד, כשהוא סגור לכל השאר. לא משנה הרשמה, גבייה, תעריפים או הסכמים. בחירה חדשה מחליפה את הקודמת.", none: "ללא (סגור)", current: "חנות הפיילוט כעת", closed: "סגור: אין חנות פיילוט." },
     settingLabels: { founding_partners_open: "תוכנית FOUNDING PARTNERS פתוחה", woo_api_connect_open: "חיבור מהיר בלי תוסף פתוח לכל החנויות" } as Record<string, string>,
     ov: {

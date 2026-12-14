@@ -60,7 +60,7 @@ const rewardsOf = (partner: string) =>
 
 beforeAll(async () => {
   db = await createDb();
-  for (const k of ["admin", "p", "p2", "x", "stranger", "f", ...Array.from({ length: 14 }, (_, i) => `s${i + 1}`)]) {
+  for (const k of ["admin", "p", "p2", "x", "stranger", "f", ...Array.from({ length: 15 }, (_, i) => `s${i + 1}`)]) {
     u[k] = { role: "authenticated", userId: await createUser(db, `${k}@duosell-test.com`) };
   }
   await q(`insert into platform_admins(user_id) values ($1)`, [(u.admin as any).userId]);
@@ -210,5 +210,56 @@ describe("ניהול, הרשאות ותנאים", () => {
     const o = await rpc(u.admin!, "admin_partners_overview");
     const p = o.find((x: any) => x.id === org.P);
     expect(Number(p.revenue)).toBeGreaterThan(Number(p.rewards));
+  });
+});
+
+describe("מקרי חישוב נוספים", () => {
+  it("תנאים אישיים: חנות חדשה מקבלת את האחוז מהתנאים שלה, והמקום שלה נספר בין כל החנויות", async () => {
+    const code = (await q(`select referral_code from organizations where id = $1`, [org.P]))[0].referral_code;
+    org.S15 = await rpc(u.s15!, "create_organization", { p_type: "store", p_name: "Store 15", p_ref_code: code });
+    conn.S15 = (await rpc(u.s15!, "create_store_connection", { p_org: org.S15, p_site_url: "store15.co.il" })).connection_id;
+    await raw(`update referrals set created_at = now() - interval '180 days' where referred_org_id = $1`, [org.S15]);
+    await raw(`update store_service_grants set granted_at = now() - interval '180 days' where store_org_id = $1`, [org.S15]);
+    await raw(`update store_connections set created_at = now() - interval '170 days' where org_id = $1`, [org.S15]);
+    const tiers = (await q(`select t.tiers from referrals r join partner_terms t on t.id = r.terms_id where r.referred_org_id = $1`, [org.S15]))[0].tiers;
+    expect(tiers).toEqual([{ from: 1, bps: 2200 }]);
+  });
+  it("מכירה שאושרה אחרי סגירת החודש: החנות מצורפת לצילום במקום הבא ולא מפסידה", async () => {
+    const before = (await rewardsOf("P"))[0]!.t;
+    await paidSale("S15", mid(3), 300);
+    expect((await rewardsOf("P"))[0]!.t).toBe(before + 66);
+    const row = await q(`select rank, rate_bps from partner_month_snapshots where partner_org_id = $1 and store_org_id = $2 and month = $3`,
+      [org.P, org.S15, iso(monthStart(3)).slice(0, 10)]);
+    expect(row).toEqual([{ rank: 13, rate_bps: 2200 }]);
+  });
+  it("חשבונית שעוד לא שולמה במלואה לא מזכה; התגמול נרשם רק כשהיא משולמת", async () => {
+    const before = (await rewardsOf("P"))[0]!.t;
+    const { inv } = await paidSale("S15", mid(3), 300, { settle: false });
+    await raw(`update invoices set status = 'issued', paid_at = null where id = $1`, [inv]);
+    await q(`select public.settle_invoice_rewards($1)`, [inv]);
+    expect((await rewardsOf("P"))[0]!.t).toBe(before);
+    await raw(`update invoices set status = 'paid', paid_at = now() where id = $1`, [inv]);
+    await q(`select public.settle_invoice_rewards($1)`, [inv]);
+    expect((await rewardsOf("P"))[0]!.t).toBe(before + 66);
+  });
+  it("חשבונית שמכסה כמה חודשים: כל שורה לפי האחוז של חודש המכירה שלה, וכל תגמול תואם לצילום החודש", async () => {
+    await q(`update app_settings set value = '0' where key = 'partner_snapshot_lag_days'`);
+    const a = await paidSale("S15", mid(3), 300, { settle: false });
+    const b = await paidSale("S15", mid(2), 300, { settle: false });
+    // מעבירים את השורה של החודש השני לחשבונית של הראשון: חשבונית אחת, שני חודשי מכירה
+    await raw(`update invoice_items set invoice_id = $1 where invoice_id = $2`, [a.inv, b.inv]);
+    await raw(`update invoices set status = 'void' where id = $1`, [b.inv]);
+    const before = (await rewardsOf("P"))[0]!.t;
+    await q(`select public.settle_invoice_rewards($1)`, [a.inv]);
+    await q(`select public.settle_partner_deferred()`);
+    expect((await rewardsOf("P"))[0]!.t).toBe(before + 132);
+    const mismatched = await q(`
+      select rr.id from referral_rewards rr join attributions at on at.id = rr.attribution_id join orders o on o.id = at.order_id
+        join referrals r on r.id = rr.referral_id and r.partner_track = 'technology'
+        join partner_month_snapshots s on s.partner_org_id = rr.referrer_org_id and s.store_org_id = at.store_org_id
+             and s.month = date_trunc('month', o.order_created_at)::date
+       where rr.referrer_org_id = $1 and rr.share_bps > 0 and abs(rr.share_bps) <> s.rate_bps`, [org.P]);
+    expect(mismatched).toEqual([]);
+    await q(`update app_settings set value = '45' where key = 'partner_snapshot_lag_days'`);
   });
 });
