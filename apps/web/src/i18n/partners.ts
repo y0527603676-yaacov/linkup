@@ -12,6 +12,7 @@ const he = {
   next: (missing: number, from: number, pct: string) =>
     `עוד ${missing} ${missing === 1 ? "חנות פעילה" : "חנויות פעילות"}: מהחנות ה-${from} והלאה תקבל ${pct}. החנויות הקיימות נשארות באחוז שלהן.`,
   topTier: "הגעת למדרגה הגבוהה ביותר.",
+  firstStore: (pct: string) => `החנות הפעילה הראשונה שלך מתחילה ב-${pct}. חנות נחשבת פעילה מהמכירה הראשונה שלה דרך Duosell.`,
   marginalNote: "המדרגות שוליות: כל חנות מקבלת את האחוז של המקום שלה ברשימת החנויות הפעילות, ולא כל החנויות עולות יחד.",
   actionEyebrow: "הצעד הבא",
   actions: {
@@ -94,6 +95,7 @@ const en: typeof he = {
   next: (missing, from, pct) =>
     `${missing} more active ${missing === 1 ? "store" : "stores"}: from store #${from} on you earn ${pct}. Existing stores keep their rate.`,
   topTier: "You've reached the top tier.",
+  firstStore: (pct) => `Your first active store starts at ${pct}. A store counts as active from its first sale through Duosell.`,
   marginalNote: "Tiers are marginal: each store earns the rate of its place in your active-store list. Stores don't all move up together.",
   actionEyebrow: "Next step",
   actions: {

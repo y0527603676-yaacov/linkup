@@ -54,7 +54,7 @@ export async function PartnerHome({ d, origin, locale }: { d: PartnerDashboard; 
       {isTech && (
         <section className="card stack" aria-label={p.tierNow(pct(d.current_bps, locale))}>
           <p style={{ margin: 0 }}><b>{p.tierNow(pct(d.current_bps, locale))}</b></p>
-          {d.next_tier ? (
+          {d.active_stores === 0 ? <p style={{ margin: 0 }}>{p.firstStore(pct(d.current_bps, locale))}</p> : d.next_tier ? (
             <>
               <progress max={d.next_tier.from - 1} value={Math.min(d.active_stores, d.next_tier.from - 1)} style={{ width: "100%" }} />
               <p style={{ margin: 0 }}>{p.next(d.next_tier.missing, d.next_tier.from, pct(d.next_tier.bps, locale))}</p>
