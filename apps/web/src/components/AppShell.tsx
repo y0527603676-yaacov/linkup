@@ -21,7 +21,7 @@ export function AppShell({ ctx, active, children, path }: { ctx: Ctx; active: Na
   const q = `?org=${org.id}`;
   const href = (k: NavKey) => (k === "home" ? `/app${q}` : `/app/${k}${q}`);
   const isStore = org.type === "store";
-  const isPartner = org.type === "partner";
+  const isPartner = org.type === "partner" || org.type === "agency";
   const side: NavKey[] = isPartner ? ["home", "team", "settings"] : isStore
     ? ["home", "partners", "offer", "products", "money", "rewards", "team", "settings"]
     : ["home", "catalog", "partnerships", "money", "rewards", "team", "settings"];

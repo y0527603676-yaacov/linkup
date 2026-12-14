@@ -224,6 +224,10 @@ export const en: Dict = {
       unsupported: { t: "Your store runs on {p}", d: "There's no connection for {p} yet. Right now only WooCommerce stores can be connected. We'd love to hear that you're waiting for it." },
       unknown: { t: "We couldn't identify the store", d: "If your store runs on WooCommerce, continue here.", wooYes: "My store is on WooCommerce", other: "Our site was custom-built" },
       errors: {
+    creator_not_found: "We couldn't find a creator with that code. Check it and try again.", already_invited: "This creator already has an invitation from you, or you already represent them.",
+    invalid_split: "The rate must be between 0 and 50.", agency_not_active: "You can invite creators once your agency is approved.",
+    high_split_ack_required: "To accept a high rate, tick the box confirming you read the warning.", already_represented: "You're already represented by an agency. End that first to switch.",
+    partners_closed: "Joining is currently by invitation only.",
         invalid_url: "That address doesn't look valid. Try for example: myshop.com",
         not_public: "We can't check this address. Make sure it's your store's public address.",
         unreachable: "We couldn't reach the site. Make sure the address is right and the site is up.",
@@ -516,6 +520,7 @@ export const en: Dict = {
     },
     title: "Updates", empty: "No new updates.", markRead: "Mark all as read",
     kinds: {
+      agency_invite: "An agency invited you to be represented", agency_accepted: "A creator accepted representation", agency_ended: "Representation ended",
       sale_claim_opened: "A creator opened a sale inquiry", sale_claim_answered: "The store answered a sale inquiry",
       first_sale: "🎉 First sale!", sale: "New sale", ops_alert: "⚠️ Problem that needs attention", campaign_launched: "New campaign", partner_joined: "A new partner joined",
       application_received: "New join request", application_approved: "Request approved", application_rejected: "Request declined",

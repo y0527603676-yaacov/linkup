@@ -10,6 +10,7 @@ const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
 
 /** בקשת הצטרפות: יוצרת פעילות שותף בהמתנה לאישור. סגור לציבור כל עוד partners_open כבוי. */
 export async function partnerApply(form: FormData) {
+  if (form.getAll("track").map(String).includes("agency")) return agencyApply(form);
   const tracks = form.getAll("track").map(String).filter((t) => t === "referral" || t === "technology");
   const sb = await getSupabase();
   const { data, error } = await sb.rpc("partner_apply", {
@@ -49,4 +50,40 @@ export async function adminPartnerAction(form: FormData) {
     ({ error } = await sb.rpc("admin_set_setting", { p_key: "partners_open", p_value: str(form, "value") === "true" }));
   }
   redirect(`/app/admin?${q(error ? { org, tab: "partners", error: errorCode(error) } : { org, tab: "partners", ok: op })}`);
+}
+
+/* ---------- סוכנויות ---------- */
+const backTo = (path: string, org: string, extra: Record<string, string> = {}) =>
+  `${path === "/app/settings" ? "/app/settings" : "/app"}?${q({ org, ...extra })}${path === "/app/settings" ? "#agency" : ""}`;
+
+export async function agencyApply(form: FormData) {
+  const sb = await getSupabase();
+  const { data, error } = await sb.rpc("agency_apply", { p_name: str(form, "name"), p_website_url: str(form, "website") || null, p_note: str(form, "note") || null });
+  if (error) redirect(`/app/partner/apply?${q({ error: errorCode(error) })}`);
+  redirect(`/app?${q({ org: String(data) })}`);
+}
+
+export async function agencyInvite(form: FormData) {
+  const org = str(form, "org");
+  const pctNum = Number(str(form, "split").replace(",", "."));
+  const sb = await getSupabase();
+  const { error } = await sb.rpc("agency_invite", { p_agency: org, p_creator_code: str(form, "code").toUpperCase(),
+    p_split_bps: Number.isFinite(pctNum) ? Math.round(pctNum * 100) : -1 });
+  redirect(backTo("/app", org, error ? { error: errorCode(error) } : { ok: "invited" }));
+}
+
+/** מכל צד: סיום ייצוג או ביטול הזמנה. */
+export async function agencyEnd(form: FormData) {
+  const org = str(form, "org");
+  const sb = await getSupabase();
+  const { error } = await sb.rpc("agency_end", { p_org: org, p_link: str(form, "link"), p_reason: str(form, "reason") || null });
+  redirect(backTo(str(form, "back"), org, error ? { error: errorCode(error) } : { ok: "ended" }));
+}
+
+export async function creatorAgencyRespond(form: FormData) {
+  const org = str(form, "org");
+  const sb = await getSupabase();
+  const { error } = await sb.rpc("creator_agency_respond", { p_creator: org, p_link: str(form, "link"), p_accept: str(form, "accept") === "1",
+    p_high_split_ack: str(form, "ack") === "1" });
+  redirect(backTo("/app/settings", org, error ? { error: errorCode(error) } : { ok: "saved" }));
 }

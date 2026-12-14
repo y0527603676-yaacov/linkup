@@ -14,7 +14,7 @@ const L: Record<"he" | "en", Dict> = {
     activeDays: "ימי פעילות לחנות פעילה", linkDays: "תוקף קישור (ימים)", connectDays: "ימים לחיבור טכני", save: "שמירת גרסה",
     status: { pending: "ממתין", active: "פעיל", frozen: "מוקפא", ended: "הסתיים", rejected: "נדחה" } as Record<string, string>,
     act: { active: "אישור", frozen: "הקפאה", ended: "סיום", rejected: "דחייה" } as Record<string, string>, breach: "סיום בשל הפרה",
-    trackName: { referral: "הפניות", technology: "טכנולוגי" } as Record<string, string>, default: "ברירת מחדל",
+    trackName: { referral: "הפניות", technology: "טכנולוגי", agency: "סוכנות" } as Record<string, string>, default: "ברירת מחדל",
   },
   en: {
     open: "Partner sign-up open to the public", openOn: "Open", openOff: "Closed (invited and admins only)", openBtn: "Open to the public", closeBtn: "Close",
@@ -26,7 +26,7 @@ const L: Record<"he" | "en", Dict> = {
     activeDays: "Activity window (days)", linkDays: "Link validity (days)", connectDays: "Days to connect", save: "Save version",
     status: { pending: "Pending", active: "Active", frozen: "Frozen", ended: "Ended", rejected: "Rejected" },
     act: { active: "Approve", frozen: "Freeze", ended: "End", rejected: "Reject" }, breach: "End for breach",
-    trackName: { referral: "Referral", technology: "Technology" }, default: "Default",
+    trackName: { referral: "Referral", technology: "Technology", agency: "Agency" }, default: "Default",
   },
 };
 

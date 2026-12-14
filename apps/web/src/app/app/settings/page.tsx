@@ -4,7 +4,10 @@ import { AppShell, PageHead, Alert } from "@/components/AppShell";
 import { loadApp } from "@/lib/orgs";
 import { errorText, shortDate } from "@/lib/format";
 import { updateOrg, saveTaxProfile } from "../actions";
-import { storeRevokePartner } from "../partner-actions";
+import { storeRevokePartner, creatorAgencyRespond, agencyEnd } from "../partner-actions";
+import { agencyDict } from "@/i18n/agencies";
+import { pct } from "@/lib/format";
+import { CopyButton } from "@/components/CopyButton";
 import { partnerDict } from "@/i18n/partners";
 
 export default async function Settings({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -21,6 +24,11 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   const { data: pg } = org.type === "store" ? await sb.rpc("store_partner_grants", { p_store: org.id }) : { data: null };
   const grants = (pg ?? []) as { partner_org_id: string; name: string; granted_at: string }[];
   const pgT = partnerDict(locale).storeGrants;
+  // משפיען: הזמנות וייצוג של סוכנות, עם הקוד האישי שהסוכנות צריכה
+  const { data: al } = org.type === "creator" ? await sb.rpc("creator_agency_links", { p_creator: org.id }) : { data: null };
+  const ag = al as { high_split_bps: number; wind_down_days: number; links: { id: string; agency: string; status: string; split_bps: number; wind_down_until: string | null }[] } | null;
+  const aT = agencyDict(locale);
+  const { data: rc } = org.type === "creator" ? await sb.from("organizations").select("referral_code").eq("id", org.id).single() : { data: null };
   const x = t.taxp;
   return (
     <AppShell ctx={ctx} active="settings" path="/app/settings">
@@ -59,6 +67,42 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <p className="small muted">{x.resetNote} {tp?.classification === "private_individual" ? x.privateNote : ""}</p>
           <button className="btn btn-primary">{x.save}</button>
         </form>
+        {org.type === "creator" && ag && (
+          <section className="card stack section" id="agency">
+            <h2>{aT.cTitle}</h2>
+            <p className="small muted">{aT.cLead}</p>
+            {ag.links.filter((l) => l.status === "invited").map((l) => {
+              const high = l.split_bps > ag.high_split_bps;
+              return (
+                <form key={l.id} action={creatorAgencyRespond} className="stack" style={{ gap: 8 }}>
+                  <input type="hidden" name="org" value={org.id} /><input type="hidden" name="link" value={l.id} />
+                  <p style={{ margin: 0 }}><b>{aT.cInvite(l.agency, pct(l.split_bps, locale))}</b></p>
+                  <p className="small muted" style={{ margin: 0 }}>{aT.cExplain}</p>
+                  {high && <p className="alert alert-warn" role="status" style={{ margin: 0 }}>{aT.cHigh(pct(l.split_bps, locale))}</p>}
+                  {high && <label className="row small" style={{ gap: 6 }}><input type="checkbox" name="ack" value="1" required style={{ width: "auto" }} />{aT.cHighAck}</label>}
+                  <div className="row" style={{ gap: 8 }}>
+                    <button className="btn btn-primary btn-sm" name="accept" value="1">{aT.accept}</button>
+                    <button className="btn btn-ghost btn-sm" name="accept" value="0" formNoValidate>{aT.decline}</button>
+                  </div>
+                </form>);
+            })}
+            {ag.links.filter((l) => l.status === "active").map((l) => (
+              <form key={l.id} action={agencyEnd} className="stack" style={{ gap: 8 }}>
+                <input type="hidden" name="org" value={org.id} /><input type="hidden" name="link" value={l.id} /><input type="hidden" name="back" value="/app/settings" />
+                <p style={{ margin: 0 }}><b>{aT.cActive(l.agency, pct(l.split_bps, locale))}</b></p>
+                <p className="small muted" style={{ margin: 0 }}>{aT.leaveNote(ag.wind_down_days)}</p>
+                <div><button className="btn btn-ghost btn-sm">{aT.leave}</button></div>
+              </form>
+            ))}
+            {rc?.referral_code && (
+              <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <span className="small muted">{aT.cCode}</span>
+                <span className="keybox" dir="ltr">{rc.referral_code}</span>
+                <CopyButton text={rc.referral_code} label={t.common.copy ?? "Copy"} />
+              </div>
+            )}
+          </section>
+        )}
         {org.type === "store" && grants.length > 0 && (
           <section className="card stack section" id="partners">
             <h2>{pgT.title}</h2>

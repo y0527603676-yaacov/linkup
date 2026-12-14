@@ -8,6 +8,8 @@ import { Suspense } from "react";
 import { AchievementCard } from "@/components/AchievementCard";
 import { getOrigin } from "@/lib/supabase/server";
 import { PartnerHome, type PartnerDashboard } from "@/components/PartnerHome";
+import { AgencyHome, type AgencyDashboard } from "@/components/AgencyHome";
+import { errorText as errText } from "@/lib/format";
 
 type Sale = { external_order_id?: string; order_created_at: string; status?: string; partner?: string; store_name?: string; method: string;
   self_referral_suspected?: boolean; base_minor?: number; commission_minor: number };
@@ -42,6 +44,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     return (
       <AppShell ctx={ctx} active="home" path="/app">
         {pd ? <PartnerHome d={pd as PartnerDashboard} origin={await getOrigin()} locale={locale} /> : null}
+      </AppShell>
+    );
+  }
+  if (org.type === "agency") {
+    const { data: ad } = await sb.rpc("agency_dashboard", { p_agency: org.id });
+    return (
+      <AppShell ctx={ctx} active="home" path="/app">
+        {ad ? <AgencyHome d={ad as AgencyDashboard} locale={locale} error={errText(sp.error, t)} /> : null}
       </AppShell>
     );
   }

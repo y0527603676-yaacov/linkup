@@ -223,6 +223,10 @@ export const he = {
       unsupported: { t: "החנות בנויה על {p}", d: "עדיין אין חיבור ל-{p}. כרגע אפשר לחבר חנויות WooCommerce בלבד. נשמח לשמוע שאתם מחכים לזה." },
       unknown: { t: "לא הצלחנו לזהות את החנות", d: "אם החנות בנויה על WooCommerce, נמשיך מכאן.", wooYes: "החנות שלי ב-WooCommerce", other: "האתר נבנה במיוחד עבורנו" },
       errors: {
+    creator_not_found: "לא מצאנו משפיען עם הקוד הזה. בדקו את הקוד והנסו שוב.", already_invited: "כבר נשלחה הזמנה למשפיען הזה, או שהוא כבר מיוצג על ידכם.",
+    invalid_split: "האחוז צריך להיות בין 0 ל-50.", agency_not_active: "אפשר להזמין משפיענים רק אחרי שהסוכנות אושרה.",
+    high_split_ack_required: "כדי לאשר אחוז גבוה, סמנו שקראתם את האזהרה.", already_represented: "אתם כבר מיוצגים על ידי סוכנות. כדי לעבור, סיימו קודם את הייצוג הנוכחי.",
+    partners_closed: "ההצטרפות פתוחה כרגע בהזמנה בלבד.",
         invalid_url: "הכתובת לא נראית תקינה. נסו למשל: myshop.co.il",
         not_public: "אי אפשר לבדוק את הכתובת הזו. ודאו שזו הכתובת הציבורית של החנות.",
         unreachable: "לא הצלחנו להגיע לאתר. ודאו שהכתובת נכונה ושהאתר פעיל.",
@@ -515,6 +519,7 @@ export const he = {
     },
     title: "עדכונים", empty: "אין עדכונים חדשים.", markRead: "סימון הכל כנקרא",
     kinds: {
+      agency_invite: "סוכנות הזמינה אותך לייצוג", agency_accepted: "משפיען אישר את הייצוג", agency_ended: "הייצוג הסתיים",
       sale_claim_opened: "משפיען פתח בירור על מכירה", sale_claim_answered: "החנות ענתה על בירור מכירה",
       first_sale: "🎉 מכירה ראשונה!", sale: "מכירה חדשה", ops_alert: "⚠️ תקלה שדורשת טיפול", campaign_launched: "קמפיין חדש", partner_joined: "שותף חדש הצטרף",
       application_received: "בקשת הצטרפות חדשה", application_approved: "הבקשה אושרה", application_rejected: "הבקשה נדחתה",
