@@ -29,7 +29,7 @@ export function HomeVisual({ t, locale }: { t: Dict; locale: L }) {
       </div>
       <div className="viz-card v-creator">
         <span className="avatar">{d.creator.slice(0, 1)}</span>
-        <div className="grow"><b>{d.creator}</b><small className="ltr">{d.creatorHandle}</small></div>
+        <div className="grow"><b>{d.creator}</b><small>{d.creatorHandle}</small></div>
         <div className="codes">
           <span className="code"><Icon name="ticket" size={16} /> <span className="ltr">{d.code}</span></span>
           <span className="code"><Icon name="link" size={16} /> <span className="ltr">…/r/{d.code}</span></span>
