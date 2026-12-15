@@ -148,8 +148,8 @@ export const en: Dict = {
     first_sale: { icon: "🎉", title: "Your first sale!", text: "Everything works: an order came in through a partner and the commission was recorded automatically. This is just the start.", cta: "See details" },
   },
   install: {
-    text: "Add Duosell to your home screen and open your dashboard in one tap.",
-    install: "Add to home screen", later: "Not now",
+    text: "Install the Duosell app and open your dashboard in one tap, with sale alerts.",
+    install: "Install the app", later: "Not now",
     iosSteps: "Tap the Share button (square with an up arrow), then \"Add to Home Screen\".",
   },
   login: {
