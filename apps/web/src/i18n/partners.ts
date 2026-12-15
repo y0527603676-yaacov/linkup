@@ -73,6 +73,8 @@ const he = {
     note: "ספר לנו בקצרה על הלקוחות שלך (לא חובה)",
     submit: "שליחת בקשה",
     closed: "ההצטרפות פתוחה כרגע בהזמנה בלבד.",
+    already: "כבר רשומים ב-Duosell Partners",
+    open: (name: string) => `מעבר ללוח של ${name}`,
   },
   serviceRule: "התגמול המוגדל של שותף טכנולוגי חל כל עוד החנות מאשרת לו גישה כנותן שירות. אם החנות מבטלת את הגישה, התגמול ממשיך לפי מסלול ההפניות.",
   storeGrants: {
@@ -157,6 +159,8 @@ const en: typeof he = {
     note: "Tell us briefly about your clients (optional)",
     submit: "Send application",
     closed: "Joining is currently by invitation only.",
+    already: "You're already in Duosell Partners",
+    open: (name: string) => `Go to ${name}'s dashboard`,
   },
   serviceRule: "The higher technology-partner rate applies while the store keeps you as its service provider. If the store revokes access, rewards continue at the referral rate.",
   storeGrants: {

@@ -4,12 +4,29 @@ import { getT } from "@/i18n";
 import { errorText } from "@/lib/format";
 import { partnerDict } from "@/i18n/partners";
 import { partnerApply } from "../../partner-actions";
+import { getMyOrgs } from "@/lib/orgs";
+import Link from "next/link";
 
 /** הצטרפות ל-Duosell Partners: טופס קצר אחד. כל בקשה נבדקת ידנית לפני שהיא פעילה. */
 export default async function PartnerApply({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { t, locale } = await getT();
   const p = partnerDict(locale).apply;
+  // מי שכבר רשום כשותף או כסוכנות מקבל קישור ישיר ללוח שלו, ולא טופס הרשמה נוסף
+  const mine = (await getMyOrgs()).filter((o) => o.type === "partner" || o.type === "agency");
+  if (mine.length > 0) {
+    return (
+      <div className="auth-wrap">
+        <div className="card stack">
+          <Logo href="/app" />
+          <h1>{p.already}</h1>
+          {mine.map((o) => (
+            <Link key={o.id} className="btn btn-primary" href={`/app?org=${o.id}`}>{p.open(o.name)}</Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const err = sp.error === "partners_closed" ? p.closed : errorText(sp.error, t);
   return (
     <div className="auth-wrap">
