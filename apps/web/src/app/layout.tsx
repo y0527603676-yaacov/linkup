@@ -32,8 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: { capable: true, title: "Duosell", statusBarStyle: "default" },
     metadataBase: new URL(origin),
     icons: {
-      icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+      icon: [{ url: "/icons/favicon-32.png?v=2", sizes: "32x32", type: "image/png" }, { url: "/icons/favicon-48.png?v=2", sizes: "48x48", type: "image/png" }, { url: "/icons/icon-192.png?v=2", sizes: "192x192", type: "image/png" }],
+      apple: [{ url: "/icons/apple-touch-icon.png?v=2", sizes: "180x180" }],
     },
     openGraph: {
       title: t.meta.title, description: t.meta.description, siteName: "Duosell", locale: locale === "he" ? "he_IL" : "en_US", type: "website",
