@@ -43,6 +43,7 @@ export default async function PartnerApply({ searchParams }: { searchParams: Pro
             <label className="row" style={{ gap: 8, alignItems: "flex-start" }}><input type="radio" name="track" value="technology" defaultChecked required /> <span>{p.technology}</span></label>
             <label className="row" style={{ gap: 8, alignItems: "flex-start" }}><input type="radio" name="track" value="referral" /> <span>{p.referral}</span></label>
             <label className="row" style={{ gap: 8, alignItems: "flex-start" }}><input type="radio" name="track" value="agency" /> <span>{p.agency}</span></label>
+            <p className="small muted" style={{ margin: 0 }}>{p.cap}</p>
           </fieldset>
           <label className="field"><span>{p.note}</span><textarea name="note" rows={3} maxLength={500} /></label>
           <button className="btn btn-primary" type="submit">{p.submit}</button>

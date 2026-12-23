@@ -274,3 +274,27 @@ describe("בירור שיוך מתוך לוח השותף", () => {
     await expect(rpc(u.s1!, "partner_dispute_open_by_site", { p_org: org.S1, p_site: site, p_reason: "לא שותף" })).rejects.toThrow(/forbidden/);
   });
 });
+
+describe("תקרה משולבת: עד 50% מעמלת Duosell לכל המפנים יחד", () => {
+  it("שותף מייסד (40%) ושותף Duosell Partners באותה מכירה: השותף מקבל רק עד התקרה", async () => {
+    const fu = { role: "authenticated", userId: await createUser(db, "founder-cap@duosell-test.com") } as Who;
+    const yu = { role: "authenticated", userId: await createUser(db, "y-cap@duosell-test.com") } as Who;
+    org.FND = await rpc(fu, "create_organization", { p_type: "creator", p_name: "Founder" });
+    org.Y = await rpc(yu, "create_organization", { p_type: "creator", p_name: "Creator Y" });
+    await raw(`insert into referrals(referrer_org_id, referred_org_id, source, reward_bps, reward_until, created_at, program)
+               values ($1, $2, 'link', 4000, now() + interval '1 year', now() - interval '1 year', 'founding_partners')`, [org.FND, org.Y]);
+    // אותה מכירה בלי התקרה הייתה נותנת לשותף P את האחוז המלא שלו
+    const plain = await paidSale("S5", mid(2), 1000, { settle: false });
+    const uncapped = (await q<{ s: number }>(`select coalesce(sum(share_bps),0)::int s from referral_shares($1) where referrer_org_id = $2`, [plain.attribution, org.P]))[0]!.s;
+    expect(uncapped).toBeGreaterThan(1000);
+    const sale = await paidSale("S5", mid(2), 1000, { creator: "Y", settle: false });
+    const shares = await q<{ referrer_org_id: string; share_bps: number }>(`select referrer_org_id, share_bps from referral_shares($1)`, [sale.attribution]);
+    const by = Object.fromEntries(shares.map((s) => [s.referrer_org_id, s.share_bps]));
+    expect(by[org.FND]).toBe(4000);
+    expect(by[org.P]).toBe(1000);
+    expect(shares.reduce((t, s) => t + s.share_bps, 0)).toBe(5000);
+    await q(`select public.settle_invoice_rewards($1)`, [sale.inv]);
+    expect(await q(`select referrer_org_id, amount_minor::int a from referral_rewards where attribution_id = $1 order by amount_minor`, [sale.attribution]))
+      .toEqual([{ referrer_org_id: org.P, a: 100 }, { referrer_org_id: org.FND, a: 400 }]);
+  });
+});
