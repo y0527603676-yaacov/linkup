@@ -469,7 +469,17 @@ describe("review hardening", () => {
     const camp = await rpc(u.b!, "create_campaign", { p_store: org.B, p_title: "B push", p_description: null, p_commission_bps: 2500,
       p_starts_at: ago(0.01).toISOString(), p_ends_at: new Date(Date.now() + 86_400_000).toISOString() });
     const x = await rpc(u.stranger!, "create_organization", { p_type: "creator", p_name: "Newbie" });
-    await expect(rpc(u.stranger!, "join_opportunity", { p_opportunity: camp, p_creator: x })).rejects.toThrow(/join_standing_first/);
+    // הקמפיין לא עוקף אישור ידני: נשלחת בקשה לחנות, בלי שותפות עד שהחנות מאשרת
+    const r = await rpc(u.stranger!, "join_opportunity", { p_opportunity: camp, p_creator: x });
+    expect(r.status).toBe("pending");
+    expect(await q(`select count(*)::int as n from agreements where store_org_id = $1 and creator_org_id = $2`, [org.B, x])).toEqual([{ n: 0 }]);
+    // באישור: תנאי הבסיס הם של ההצעה הקבועה, ותעריף הקמפיין חל רק בזמן הקמפיין
+    const std = (await q(`select commission_bps from opportunities where id = $1`, [opp]))[0]!.commission_bps;
+    await rpc(u.b!, "decide_application", { p_application: r.application_id, p_approve: true });
+    const v = await q(`select v.commission_bps from agreement_versions v join agreements a on a.id = v.agreement_id
+                        where a.store_org_id = $1 and a.creator_org_id = $2 order by v.version desc limit 1`, [org.B, x]);
+    expect(v).toEqual([{ commission_bps: std }]);
+    expect(std).not.toBe(2500);
   });
   it("joining a standing offer never overwrites a partner's negotiated terms", async () => {
     const before = await q(`select count(*)::int as n from agreement_versions v join agreements a on a.id = v.agreement_id where a.store_org_id = $1 and a.creator_org_id = $2`, [org.A, org.C]);

@@ -186,6 +186,10 @@ describe("orders", () => {
     expect(e.order.email_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(e.event_id).toMatch(/^o9-m\d+-r1-processing$/);
     expect(orderRef({ meta_data: [{ key: "_wc_order_attribution_utm_source", value: "google" }, { key: "_wc_order_attribution_utm_campaign", value: "ab12cd" }] })).toBe("");
+    // אחרי השינוי לשם Duosell: קישורים חדשים (utm_source=duosell) וקישורים ישנים (linkup) מזוהים שניהם
+    expect(orderRef({ date_created_gmt: "2026-12-20T10:00:00", meta_data: [{ key: "_wc_order_attribution_utm_source", value: "duosell" }, { key: "_wc_order_attribution_utm_campaign", value: "ab12cd" }] })).toMatch(/^AB12CD\|\d{10}$/);
+    expect(orderRef({ meta_data: [{ key: "_duosell_ref", value: "XY99|1766000000" }, { key: "_linkup_ref", value: "OLD1|1" }] })).toBe("XY99|1766000000");
+    expect(orderRef({ meta_data: [{ key: "_linkup_ref", value: "OLD1|1765000000" }] })).toBe("OLD1|1765000000");
   });
 });
 

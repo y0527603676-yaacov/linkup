@@ -25,7 +25,7 @@ export function partnerDestination(r: ResolvedLink, nowSec = Math.floor(Date.now
   landing.searchParams.set("lku", r.code);
   landing.searchParams.set("lkt", String(nowSec));
   if (secret) landing.searchParams.set("lks", signVisit(secret, r.code, nowSec));   // a browser can't invent a code or a visit time
-  landing.searchParams.set("utm_source", "linkup");
+  landing.searchParams.set("utm_source", "duosell");   // older links with "linkup" are still recognised by the server
   landing.searchParams.set("utm_medium", "partner");
   landing.searchParams.set("utm_campaign", r.code);
   // Signed copy in a UTM field: Shopify keeps UTM parameters in the order's customer journey (it drops lku/lkt/lks),

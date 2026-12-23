@@ -25,7 +25,7 @@ export function ConnectForm({ orgId, l, errors, defaultSite, rotate, legal, loca
         </li>
         <li>
           <h3>{l.paste}</h3>
-          <p className="small">{l.pasteHow} <a href={`${state.site}/wp-admin/admin.php?page=linkup`} target="_blank" rel="noopener">{l.pasteLink}</a></p>
+          <p className="small">{l.pasteHow} <a href={`${state.site}/wp-admin/admin.php?page=duosell`} target="_blank" rel="noopener">{l.pasteLink}</a></p>
         </li>
         <li><a className="btn btn-primary" href={`/app?org=${orgId}`}>{l.done}</a></li>
       </ol>

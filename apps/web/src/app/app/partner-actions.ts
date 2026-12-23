@@ -87,3 +87,11 @@ export async function creatorAgencyRespond(form: FormData) {
     p_high_split_ack: str(form, "ack") === "1" });
   redirect(backTo("/app/settings", org, error ? { error: errorCode(error) } : { ok: "saved" }));
 }
+
+/** שותף פותח בירור שיוך לפי כתובת האתר של החנות. */
+export async function partnerDisputeOpen(form: FormData) {
+  const org = str(form, "org");
+  const sb = await getSupabase();
+  const { error } = await sb.rpc("partner_dispute_open_by_site", { p_org: org, p_site: str(form, "site"), p_reason: str(form, "reason") });
+  redirect(`/app?${q(error ? { org, error: errorCode(error) } : { org, ok: "dispute_sent" })}#dispute`);
+}

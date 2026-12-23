@@ -43,7 +43,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     const { data: pd } = await sb.rpc("partner_dashboard", { p_org: org.id });
     return (
       <AppShell ctx={ctx} active="home" path="/app">
-        {pd ? <PartnerHome d={pd as PartnerDashboard} origin={await getOrigin()} locale={locale} /> : null}
+        {pd ? <PartnerHome d={pd as PartnerDashboard} origin={await getOrigin()} locale={locale} ok={typeof sp.ok === "string" ? sp.ok : null} error={errText(sp.error, t)} /> : null}
       </AppShell>
     );
   }

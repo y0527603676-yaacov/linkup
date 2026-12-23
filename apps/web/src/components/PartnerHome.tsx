@@ -2,6 +2,7 @@ import QRCode from "qrcode";
 import { CopyButton } from "./CopyButton";
 import { NextAction, PageHead, Stat, Alert } from "./AppShell";
 import { PartnerCalculator } from "./PartnerCalculator";
+import { partnerDisputeOpen } from "@/app/app/partner-actions";
 import { partnerDict } from "@/i18n/partners";
 import { money, pct, shortDate, waLink } from "@/lib/format";
 import type { Tier } from "@/lib/partner-calc";
@@ -22,7 +23,7 @@ export type PartnerDashboard = {
 const STAGE_BADGE: Record<string, string> = { active: "badge-money", at_risk: "badge-warn", connected: "badge-brand", registered: "", inactive: "" };
 
 /** לוח הבקרה של שותף: מה הרווחתי, מה קורה עם החנויות שלי, ומה הצעד הבא — ואחריו ערכת השיווק. */
-export async function PartnerHome({ d, origin, locale }: { d: PartnerDashboard; origin: string; locale: "he" | "en" }) {
+export async function PartnerHome({ d, origin, locale, ok, error }: { d: PartnerDashboard; origin: string; locale: "he" | "en"; ok?: string | null; error?: string | null }) {
   const p = partnerDict(locale);
   const link = `${origin}/join/${d.org.code}?to=store`;
   const qr = await QRCode.toString(link, { type: "svg", margin: 1, color: { dark: "#1d0f4a", light: "#ffffff" } });
@@ -41,6 +42,8 @@ export async function PartnerHome({ d, origin, locale }: { d: PartnerDashboard; 
   return (
     <div className="stack">
       <PageHead title={p.title} lead={d.org.name} />
+      <Alert text={error ?? null} />
+      {ok === "dispute_sent" && <Alert kind="ok" text={p.dispute.sent} />}
       {status === "pending" && <Alert kind="warn" text={p.pending} />}
       {status === "frozen" && <Alert kind="warn" text={p.frozen} />}
       {status === "ended" && <Alert kind="warn" text={p.ended} />}
@@ -129,6 +132,16 @@ export async function PartnerHome({ d, origin, locale }: { d: PartnerDashboard; 
           </div>
           <PartnerCalculator tiers={d.terms.tiers} locale={locale} copy={{ calcTitle: p.calcTitle, calcStores: p.calcStores, calcSales: p.calcSales, calcFee: p.calcFee, calcResult: p.calcResult, calcNote: p.calcNote, calcFounders: p.calcFounders, calcStandard: p.calcStandard }} />
         </div>
+        <details className="card" id="dispute">
+          <summary><b>{p.dispute.title}</b></summary>
+          <form action={partnerDisputeOpen} className="stack" style={{ marginTop: 10 }}>
+            <input type="hidden" name="org" value={d.org.id} />
+            <p className="small muted" style={{ margin: 0 }}>{p.dispute.lead}</p>
+            <label className="field"><span>{p.dispute.site}</span><input name="site" required dir="ltr" inputMode="url" placeholder="https://" maxLength={200} /></label>
+            <label className="field"><span>{p.dispute.reason}</span><textarea name="reason" required minLength={5} maxLength={2000} rows={3} /></label>
+            <button className="btn btn-ghost btn-sm">{p.dispute.send}</button>
+          </form>
+        </details>
         <p className="small muted">{p.terms(d.terms.full_months, d.terms.tail_months, pct(d.terms.tail_bps, locale))} {isTech ? p.serviceRule : ""}</p>
       </section>
     </div>

@@ -250,7 +250,7 @@ export const en: Dict = {
       items: {
         install_component: "Installing and activating the Duosell Connector tracking component in my store",
         store_access: "Temporary access to my WordPress account, only to install and connect it",
-        visitor_notice: "I will tell my store's visitors about the tracking cookie (linkup_ref, up to 30 days) and ask for consent where the law requires",
+        visitor_notice: "I will tell my store's visitors about the tracking cookie (duosell_ref, up to 30 days) and ask for consent where the law requires",
       } as Record<string, string>,
       itemDetails: {
         install_component: ["The component manages partner coupons, recognizes a visitor who came through a partner link for up to 30 days, and reports orders and refunds with a signed request", "Sent: order number, amounts, coupons, the partner code and a hash of the buyer's email (to detect self-referrals). Never names, addresses, phone numbers or payment details", "Duosell never changes products, prices or orders. It only creates and updates partner coupons", "Remove it any time in WordPress → Plugins. On removal, partner coupons go to draft"],

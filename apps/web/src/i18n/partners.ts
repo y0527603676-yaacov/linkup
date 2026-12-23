@@ -76,6 +76,14 @@ const he = {
     already: "כבר רשומים ב-Duosell Partners",
     open: (name: string) => `מעבר ללוח של ${name}`,
   },
+  dispute: {
+    title: "חנות שהבאת לא משויכת אליך?",
+    lead: "כתבו את כתובת האתר של החנות ומה קרה. הנהלת Duosell בודקת ומכריעה תוך 14 ימי עסקים, ומעדכנת אתכם.",
+    site: "כתובת האתר של החנות",
+    reason: "מה קרה (למשל: מתי שלחתם לה את הקישור)",
+    send: "שליחת בירור",
+    sent: "הבירור נשלח. נעדכן אתכם כשתתקבל הכרעה.",
+  },
   serviceRule: "התגמול המוגדל של שותף טכנולוגי חל כל עוד החנות מאשרת לו גישה כנותן שירות. אם החנות מבטלת את הגישה, התגמול ממשיך לפי מסלול ההפניות.",
   storeGrants: {
     title: "שותפים עם גישה לחנות",
@@ -161,6 +169,14 @@ const en: typeof he = {
     closed: "Joining is currently by invitation only.",
     already: "You're already in Duosell Partners",
     open: (name: string) => `Go to ${name}'s dashboard`,
+  },
+  dispute: {
+    title: "A store you brought isn't attributed to you?",
+    lead: "Enter the store's website and what happened. Duosell reviews and decides within 14 business days, and lets you know.",
+    site: "Store website",
+    reason: "What happened (e.g. when you sent them your link)",
+    send: "Send for review",
+    sent: "Sent. We'll let you know once there's a decision.",
   },
   serviceRule: "The higher technology-partner rate applies while the store keeps you as its service provider. If the store revokes access, rewards continue at the referral rate.",
   storeGrants: {

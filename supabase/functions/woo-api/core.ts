@@ -27,14 +27,15 @@ async function sha256Hex(s: string) {
 type Meta = { key?: string; value?: unknown }[];
 const meta = (m: Meta | undefined, k: string) => (m ?? []).find((x) => x?.key === k)?.value;
 
-/** Duosell referral of an order, as "CODE|unix-time" like the plugin: the plugin's cookie (_linkup_ref) or
- *  WooCommerce Order Attribution (utm_source=linkup, same visit only; time = the visit's start). */
+/** Duosell referral of an order, as "CODE|unix-time" like the plugin: the plugin's cookie (_duosell_ref, or _linkup_ref
+ *  from before the rename) or WooCommerce Order Attribution (utm_source=duosell, or linkup from older links; same visit
+ *  only; time = the visit's start). */
 export function orderRef(o: { meta_data?: Meta; date_created_gmt?: string }): string {
-  const plugin = meta(o.meta_data, "_linkup_ref");
+  const plugin = meta(o.meta_data, "_duosell_ref") ?? meta(o.meta_data, "_linkup_ref");
   if (typeof plugin === "string" && plugin) return plugin;
   const src = String(meta(o.meta_data, "_wc_order_attribution_utm_source") ?? "").toLowerCase();
   const campaign = String(meta(o.meta_data, "_wc_order_attribution_utm_campaign") ?? "");
-  if (src !== "linkup" || !/^[A-Za-z0-9]{4,16}$/.test(campaign)) return "";
+  if ((src !== "duosell" && src !== "linkup") || !/^[A-Za-z0-9]{4,16}$/.test(campaign)) return "";
   const start = gmt(String(meta(o.meta_data, "_wc_order_attribution_session_start_time") ?? "").replace(" ", "T"));
   const at = Number.isNaN(start) ? gmt(o.date_created_gmt) : start;
   return Number.isNaN(at) ? "" : `${campaign.toUpperCase()}|${Math.floor(at / 1000)}`;

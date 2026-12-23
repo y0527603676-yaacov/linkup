@@ -263,3 +263,14 @@ describe("מקרי חישוב נוספים", () => {
     await q(`update app_settings set value = '45' where key = 'partner_snapshot_lag_days'`);
   });
 });
+
+describe("בירור שיוך מתוך לוח השותף", () => {
+  it("שותף פותח בירור לפי כתובת האתר; כתובת לא מוכרת נרשמת להנהלה בלי לגלות אם החנות קיימת", async () => {
+    const site = (await q(`select site_url from store_connections where org_id = $1`, [org.S10]))[0].site_url as string;
+    const r = await rpc(u.p!, "partner_dispute_open_by_site", { p_org: org.P, p_site: `https://www.${site.replace(/^https?:\/\//, "")}/shop`, p_reason: "שלחתי לה את הקישור בתחילת החודש" });
+    expect(r).toEqual({ ok: true });
+    expect(await q(`select count(*)::int as n from partner_disputes where store_org_id = $1 and claimed_partner_org = $2 and status = 'open'`, [org.S10, org.P])).toEqual([{ n: 1 }]);
+    expect(await rpc(u.p!, "partner_dispute_open_by_site", { p_org: org.P, p_site: "no-such-store.example", p_reason: "חנות שלא קיימת" })).toEqual({ ok: true });
+    await expect(rpc(u.s1!, "partner_dispute_open_by_site", { p_org: org.S1, p_site: site, p_reason: "לא שותף" })).rejects.toThrow(/forbidden/);
+  });
+});
