@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHead, Alert, Stat } from "./AppShell";
 import { agencyDict } from "@/i18n/agencies";
 import { money, pct, shortDate } from "@/lib/format";
@@ -56,6 +57,9 @@ export function AgencyHome({ d, locale, error }: { d: AgencyDashboard; locale: "
                   {c.accepted_at ? ` · ${a.since} ${shortDate(c.accepted_at, locale)}` : ""}</div>
                 {c.status === "ended" && c.wind_down_until && <div className="meta">{a.until(shortDate(c.wind_down_until, locale))}</div>}
               </div>
+              {c.status === "active" && status === "active" && (
+                <Link className="btn btn-sm" href={`/app/agency/${c.id}?org=${d.org.id}`}>{a.manage}</Link>
+              )}
               {(c.status === "active" || c.status === "invited") && (
                 <form action={agencyEnd}>{hidden}<input type="hidden" name="link" value={c.id} /><input type="hidden" name="back" value="/app" />
                   <button className="btn btn-ghost btn-sm">{c.status === "invited" ? a.cancel : a.end}</button></form>

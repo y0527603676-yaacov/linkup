@@ -96,6 +96,35 @@ describe("דוח: בלי רטרואקטיביות", () => {
   });
 });
 
+describe("ניהול בשם המשפיען", () => {
+  it("הסוכנות רואה את מצב המשפיען המיוצג, בלי פרטי לקוחות או תשלום; זר או משפיען לא מיוצג — חסום", async () => {
+    const v = await rpc(u.a!, "agency_creator_view", { p_agency: org.A, p_link: org.L2 });
+    expect(v.creator.name).toBe("Creator Two");
+    expect(v.split_bps).toBe(3500);
+    expect(JSON.stringify(v)).not.toMatch(/email|external_order_id|customer|bank|iban/i);
+    await expect(rpc(u.x!, "agency_creator_view", { p_agency: org.A, p_link: org.L2 })).rejects.toThrow(/forbidden/);
+    await expect(rpc(u.c2!, "agency_creator_view", { p_agency: org.A, p_link: org.L2 })).rejects.toThrow(/forbidden/);
+  });
+  it("הסוכנות מצטרפת בשם המשפיען להצעה; המשפיען מקבל הודעה, והפעולה נרשמת ביומן", async () => {
+    await rpc(u.s!, "save_standing_opportunity", { p_store: org.S, p_title: "Store offer", p_description: null,
+      p_commission_bps: 1000, p_coupon_pct: 0, p_auto_approve: true, p_status: "live" });
+    org.OPP = (await q(`select id from opportunities where store_org_id = $1`, [org.S]))[0].id;
+    const r = await rpc(u.a!, "agency_join_opportunity", { p_agency: org.A, p_link: org.L2, p_opportunity: org.OPP });
+    expect(r.status).toBe("approved");
+    expect(await q(`select count(*)::int n from agreements where store_org_id = $1 and creator_org_id = $2 and status = 'active'`, [org.S, org.C2])).toEqual([{ n: 1 }]);
+    expect((await q(`select kind from notifications where org_id = $1`, [org.C2])).map((x: any) => x.kind)).toContain("agency_joined_for_you");
+    expect(await q(`select count(*)::int n from audit_events where org_id = $1 and action = 'agency.joined_for_creator'`, [org.A])).toEqual([{ n: 1 }]);
+    const v = await rpc(u.a!, "agency_creator_view", { p_agency: org.A, p_link: org.L2 });
+    expect(v.partnerships.map((x: any) => x.store_name)).toContain("Store");
+  });
+  it("אי אפשר לעקוף: הגדרת ההקשר לבד לא נותנת הרשאה, וקריאה ישירה ל-join_opportunity בשם המשפיען נחסמת", async () => {
+    await expect(rpc(u.a!, "join_opportunity", { p_opportunity: org.OPP, p_creator: org.C1 })).rejects.toThrow(/forbidden/);
+    await expect(db.one(u.x!, `select set_config('duosell.agency_acting', $1, true) as s, public.join_opportunity($2, $3, null) as r`,
+      [`${org.A}:${org.C2}`, org.OPP, org.C2])).rejects.toThrow(/forbidden/);
+    await expect(rpc(u.a!, "agency_acting_for", { p_creator: org.C2 })).rejects.toThrow();
+  });
+});
+
 describe("יציאה", () => {
   it("המשפיען יוצא: הגישה נסגרת מיד, ותאריך סיום של 30 יום להתחייבויות קיימות", async () => {
     const until = await rpc(u.c1!, "agency_end", { p_org: org.C1, p_link: org.L1, p_reason: "moving on" });

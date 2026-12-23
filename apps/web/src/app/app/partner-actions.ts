@@ -80,6 +80,15 @@ export async function agencyEnd(form: FormData) {
   redirect(backTo(str(form, "back"), org, error ? { error: errorCode(error) } : { ok: "ended" }));
 }
 
+/** הסוכנות מצטרפת להצעה בשם משפיען שהיא מייצגת (רק כשהייצוג פעיל). */
+export async function agencyJoinForCreator(form: FormData) {
+  const org = str(form, "org"); const link = str(form, "link");
+  const sb = await getSupabase();
+  const { data, error } = await sb.rpc("agency_join_opportunity", { p_agency: org, p_link: link, p_opportunity: str(form, "opportunity") });
+  const base = `/app/agency/${encodeURIComponent(link)}`;
+  redirect(`${base}?${q(error ? { org, error: errorCode(error) } : { org, ok: (data as any)?.status === "approved" ? "joined" : "requested" })}`);
+}
+
 export async function creatorAgencyRespond(form: FormData) {
   const org = str(form, "org");
   const sb = await getSupabase();
